@@ -2,21 +2,21 @@
 
 > Where sAERO earns the most on Aero (formerly Aerodrome), across its networks. Enter how much sAERO you hold and see what every pool pays you per day after your own stake dilutes it, plus the 47 h timer of your stakes on each network. Free, open source (MIT), read-only: no wallet connection, no signatures.
 
-Scanned from Aero's contracts on 7 networks: 2026-11-29T19:47:17.969Z. The scan re-runs every hour.
-Fees are what each pool swept to its allocators over the last 96 h; incentives are what projects stream right now. 1,032,150,184 sAERO is allocated across 588 pools.
+Scanned from Aero's contracts on 7 networks: 2026-11-29T20:47:18.551Z. The scan re-runs every hour.
+Fees are what each pool swept to its allocators over the last 96 h; incentives are what projects stream right now. 1,032,206,442 sAERO is allocated across 588 pools.
 
 ## Best pools for 10,000 sAERO right now
 
 - MOCA/USDC (CL, Base): about $5.42 a day for 10,000 sAERO — fees $134.48/day, incentives $0.00/day, 238,162 sAERO in the pool
-- PEPE/WETH (CL, Ethereum): about $5.03 a day for 10,000 sAERO — fees $83.53/day, incentives $0.00/day, 156,022 sAERO in the pool
+- PEPE/WETH (CL, Ethereum): about $5.01 a day for 10,000 sAERO — fees $83.22/day, incentives $0.00/day, 156,019 sAERO in the pool
 - USDC/HOODc (CL, Base): about $4.18 a day for 10,000 sAERO — fees $2,153/day, incentives $0.00/day, 5,134,799 sAERO in the pool
-- WETH/VVV (vAMM, Base): about $3.87 a day for 10,000 sAERO — fees $4,016/day, incentives $0.00/day, 10,357,885 sAERO in the pool
-- EURC/USDC (CL, Base): about $3.70 a day for 10,000 sAERO — fees $144.99/day, incentives $0.00/day, 381,683 sAERO in the pool
-- VVV/DIEM (CL, Base): about $3.67 a day for 10,000 sAERO — fees $1,485/day, incentives $0.00/day, 4,032,079 sAERO in the pool
-- LFI/USDC (CL, Base): about $3.67 a day for 10,000 sAERO — fees $48.20/day, incentives $0.00/day, 121,204 sAERO in the pool
-- WETH/NVDA (CL, Robinhood Chain): about $3.64 a day for 10,000 sAERO — fees $1,656/day, incentives $0.00/day, 4,543,592 sAERO in the pool
-- PONS/USDG (CL, Robinhood Chain): about $3.62 a day for 10,000 sAERO — fees $4,424/day, incentives $0.00/day, 12,224,212 sAERO in the pool
-- AI/PONS (CL, Robinhood Chain): about $3.59 a day for 10,000 sAERO — fees $196.11/day, incentives $0.00/day, 536,439 sAERO in the pool
+- WETH/VVV (vAMM, Base): about $3.85 a day for 10,000 sAERO — fees $3,995/day, incentives $0.00/day, 10,361,648 sAERO in the pool
+- LFI/USDC (CL, Base): about $3.82 a day for 10,000 sAERO — fees $50.07/day, incentives $0.00/day, 121,204 sAERO in the pool
+- USDG/xAERO (CL, Robinhood Chain): about $3.79 a day for 10,000 sAERO — fees $91.97/day, incentives $0.00/day, 232,869 sAERO in the pool
+- PONS/USDG (CL, Robinhood Chain): about $3.65 a day for 10,000 sAERO — fees $4,469/day, incentives $0.00/day, 12,224,196 sAERO in the pool
+- WETH/NVDA (CL, Robinhood Chain): about $3.63 a day for 10,000 sAERO — fees $1,655/day, incentives $0.00/day, 4,543,592 sAERO in the pool
+- AI/PONS (CL, Robinhood Chain): about $3.60 a day for 10,000 sAERO — fees $196.91/day, incentives $0.00/day, 536,437 sAERO in the pool
+- VVV/DIEM (CL, Base): about $3.54 a day for 10,000 sAERO — fees $1,434/day, incentives $0.00/day, 4,046,309 sAERO in the pool
 
 Pools with at least 100,000 sAERO. A larger amount dilutes each pool more and is better split across a few; the page splits any amount.
 
@@ -24,11 +24,11 @@ Pools with at least 100,000 sAERO. A larger amount dilutes each pool more and is
 
 Pools that paid at least half their own average in 75% of the hourly scans or more, best current pay first (the same pay as the list above: fees over the scan window plus incentives now, for 10,000 sAERO):
 
-- WETH/VVV (vAMM, Base): $3.87 a day now, average $3.35, lowest hour $1.02, held up 149 of 169 hours
-- EURC/USDC (CL, Base): $3.70 a day now, average $2.76, lowest hour $0.67, held up 134 of 169 hours
-- VVV/DIEM (CL, Base): $3.67 a day now, average $3.34, lowest hour $1.44, held up 163 of 169 hours
-- LFI/USDC (CL, Base): $3.67 a day now, average $2.77, lowest hour $0.25, held up 137 of 169 hours
-- PONS/USDG (CL, Robinhood Chain): $3.62 a day now, average $2.99, lowest hour $0.00, held up 142 of 169 hours
+- WETH/VVV (vAMM, Base): $3.85 a day now, average $3.34, lowest hour $1.02, held up 150 of 169 hours
+- LFI/USDC (CL, Base): $3.82 a day now, average $2.77, lowest hour $0.25, held up 137 of 169 hours
+- USDG/xAERO (CL, Robinhood Chain): $3.79 a day now, average $3.07, lowest hour $0.00, held up 147 of 169 hours
+- PONS/USDG (CL, Robinhood Chain): $3.65 a day now, average $3.00, lowest hour $0.00, held up 141 of 169 hours
+- AI/PONS (CL, Robinhood Chain): $3.60 a day now, average $3.79, lowest hour $0.55, held up 138 of 169 hours
 
 ## How allocation works on Aero
 
