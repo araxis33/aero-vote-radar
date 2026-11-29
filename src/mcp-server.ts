@@ -7,7 +7,7 @@ import { z } from "zod";
 import { createRequire } from "node:module";
 import { ALLOCATE_URL, CHAIN_NAMES, fetchScan, moveInCost, poolToJson, rankPools, scanAgeHours, splitAllocationWithMoveCost, splitToText, steadyPools } from "./radar.js";
 import { currentSplitPays, readWalletStakes, timersByChain, withoutOwnSAero } from "./stakes.js";
-import { formatError, isValidAddress } from "./util.js";
+import { formatError, parseAddress } from "./util.js";
 
 /**
  * Resolves an sAERO amount from either an explicit amount or a wallet address,
@@ -16,9 +16,13 @@ import { formatError, isValidAddress } from "./util.js";
 export async function resolveSAero(amount?: number, address?: string) {
   if (amount !== undefined && address !== undefined) throw new Error("Pass either amount or address, not both.");
   if (address !== undefined) {
-    if (!isValidAddress(address)) throw new Error(`Not a wallet address: ${address}`);
-    const wallet = await readWalletStakes(address);
-    if (!(wallet.totalSAero > 0)) throw new Error(`No sAERO stake found for ${address} on Base — nothing to allocate.`);
+    // Trimmed first: an MCP client can hand a value with incidental whitespace
+    // (a trailing newline is an easy one to pick up constructing a tool call),
+    // and the address itself may still be perfectly valid once that's gone.
+    const addr = parseAddress(address);
+    if (!addr) throw new Error(`Not a wallet address: ${address}`);
+    const wallet = await readWalletStakes(addr);
+    if (!(wallet.totalSAero > 0)) throw new Error(`No sAERO stake found for ${addr} on Base — nothing to allocate.`);
     return { amount: wallet.totalSAero, wallet };
   }
   if (amount === undefined) throw new Error("Provide either amount (sAERO) or address (a wallet to read it from).");
@@ -134,8 +138,9 @@ server.registerTool(
       address: z.string().describe("The Base wallet address (0x…)."),
     },
   },
-  withErrorHandling(async ({ address }) => {
-    if (!isValidAddress(address)) throw new Error(`Not a wallet address: ${address}`);
+  withErrorHandling(async ({ address: raw }) => {
+    const address = parseAddress(raw);
+    if (!address) throw new Error(`Not a wallet address: ${raw}`);
     const [wallet, scan] = await Promise.all([readWalletStakes(address), fetchScan()]);
     return json({
       address,

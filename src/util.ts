@@ -36,6 +36,24 @@ export function isValidAddress(address: string): boolean {
 }
 
 /**
+ * Trims `raw` and returns it if the result is a valid address, undefined
+ * otherwise.
+ *
+ * `isValidAddress` anchors on `^`/`$`, so an otherwise-good address wrapped in
+ * incidental whitespace (a trailing newline from a shell variable or a
+ * pasted/MCP-tool-call value, a leading space from a copy-paste) fails it
+ * outright and surfaces as the same "not a wallet address" error a genuinely
+ * malformed one gets — even though the address itself is fine. Every caller
+ * needs the trimmed string anyway (it's what actually goes on-chain), so this
+ * trims once and hands back the value to use, rather than leaving each call
+ * site to trim separately or forget to.
+ */
+export function parseAddress(raw: string): string | undefined {
+  const trimmed = raw.trim();
+  return isValidAddress(trimmed) ? trimmed : undefined;
+}
+
+/**
  * Reduces a thrown value to a single-line message, for both CLI error output
  * and MCP tool error results. viem errors (the common case here — a failed
  * RPC call) carry a concise `.shortMessage` but their `.message` is a

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { formatError, isValidAddress, mapWithConcurrency, padCol } from "../src/util.js";
+import { formatError, isValidAddress, mapWithConcurrency, padCol, parseAddress } from "../src/util.js";
 
 test("isValidAddress accepts a well-formed 0x-prefixed 40-hex-character address", () => {
   assert.equal(isValidAddress("0x1234567890abcdef1234567890ABCDEF12345678"), true);
@@ -21,6 +21,19 @@ test("isValidAddress rejects non-hex characters", () => {
 
 test("isValidAddress rejects the all-zero address (well-formed, but VotingEscrow.balanceOf reverts on it)", () => {
   assert.equal(isValidAddress("0x0000000000000000000000000000000000000000"), false);
+});
+
+test("parseAddress trims surrounding whitespace before validating", () => {
+  assert.equal(parseAddress("  0x1234567890abcdef1234567890ABCDEF12345678\n"), "0x1234567890abcdef1234567890ABCDEF12345678");
+});
+
+test("parseAddress rejects whitespace-only or malformed input even after trimming", () => {
+  assert.equal(parseAddress("   "), undefined);
+  assert.equal(parseAddress(" notanaddress "), undefined);
+});
+
+test("parseAddress rejects the all-zero address, same as isValidAddress", () => {
+  assert.equal(parseAddress(" 0x0000000000000000000000000000000000000000 "), undefined);
 });
 
 test("mapWithConcurrency preserves input order regardless of completion order", async () => {

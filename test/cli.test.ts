@@ -129,3 +129,11 @@ test("recommend with a malformed --address exits 1", async () => {
   assert.equal(r.code, 1);
   assert.match(r.stderr, /--address must be a 0x… wallet address/);
 });
+
+// Whitespace alone (no address at all once trimmed) must still fail the same
+// way a malformed address does, not slip through as "no --address given".
+test("recommend with a whitespace-only --address exits 1", async () => {
+  const r = await runCli(["recommend", "--address", "   "]);
+  assert.equal(r.code, 1);
+  assert.match(r.stderr, /--address must be a 0x… wallet address/);
+});

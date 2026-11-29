@@ -21,7 +21,7 @@ import {
 } from "./radar.js";
 import { currentSplitPays, readWalletStakes, timersByChain, untilText, withoutOwnSAero, MAX_STAKES, type WalletStakes } from "./stakes.js";
 import type { V3ScanFile } from "./v3.js";
-import { formatError, isValidAddress, padCol } from "./util.js";
+import { formatError, parseAddress, padCol } from "./util.js";
 
 export const DEFAULT_AMOUNT = 10_000;
 export const DEFAULT_TOP = 15;
@@ -164,11 +164,12 @@ function printTimers(w: WalletStakes, nowSec: number = Date.now() / 1000) {
 }
 
 async function cmdRecommend(args: string[]) {
-  const address = getFlag(args, "address");
+  const rawAddress = getFlag(args, "address");
+  const address = rawAddress !== undefined ? parseAddress(rawAddress) : undefined;
   const amountFlag = parseAmountFlag(args, undefined);
   const chain = parseChainFlag(args);
   if (hasFlag(args, "amount") && amountFlag === undefined) return usageError("--amount must be a positive number of sAERO.");
-  if (hasFlag(args, "address") && (address === undefined || !isValidAddress(address))) return usageError("--address must be a 0x… wallet address.");
+  if (hasFlag(args, "address") && address === undefined) return usageError("--address must be a 0x… wallet address.");
   if (amountFlag !== undefined && address !== undefined) return usageError("Pass either --amount or --address, not both.");
   if (amountFlag === undefined && address === undefined) return usageError("recommend needs --amount <sAERO> or --address <0x…>.");
   if (chain === null) return usageError(`--chain must be one of: ${Object.keys(CHAIN_NAMES).join(", ")}.`);
@@ -244,8 +245,9 @@ export function walletToJson(w: WalletStakes) {
 }
 
 async function cmdMyStakes(args: string[]) {
-  const address = args.find((a) => !a.startsWith("--"));
-  if (address === undefined || !isValidAddress(address)) return usageError("my-stakes needs a 0x… wallet address.");
+  const rawAddress = args.find((a) => !a.startsWith("--"));
+  const address = rawAddress !== undefined ? parseAddress(rawAddress) : undefined;
+  if (address === undefined) return usageError("my-stakes needs a 0x… wallet address.");
   const [wallet, scan] = await Promise.all([readWalletStakes(address), fetchScan()]);
   const current = currentSplitPays(wallet, scan);
 
