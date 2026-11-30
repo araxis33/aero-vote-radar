@@ -9,6 +9,7 @@ import {
   untilText,
   withoutOwnSAero,
   LEAF_VOTER,
+  MAX_STAKES,
   VOTING_ESCROW,
   type Stake,
 } from "../src/stakes.js";
@@ -120,6 +121,31 @@ test("readWalletStakes reads a wallet's stakes with bounded concurrency, preserv
   assert.deepEqual(wallet.stakes.map((s) => s.sAero), Array.from({ length: STAKE_COUNT }, (_, i) => i + 1));
   assert.equal(wallet.totalSAero, wallet.stakes.reduce((a, s) => a + s.sAero, 0));
   assert.ok(maxInFlight > 1, `expected overlapping stake reads, max in flight was ${maxInFlight}`);
+});
+
+test("readWalletStakes caps reads at MAX_STAKES while still reporting the wallet's true on-chain count", async () => {
+  const STAKE_COUNT = MAX_STAKES + 5;
+  const word64 = (n: bigint | number) => BigInt(n).toString(16).padStart(64, "0");
+
+  global.fetch = (async (_url: string, init?: RequestInit) => {
+    const { params } = JSON.parse(init!.body as string) as { params: [{ data: string }] };
+    const data = params[0].data;
+    const selector = data.slice(0, 10);
+
+    let result = "0x" + word64(0);
+    if (selector === "0x70a08231") result = "0x" + word64(STAKE_COUNT); // balanceOf: more stakes than MAX_STAKES
+    else if (selector === "0x2f745c59") result = "0x" + word64(Number(BigInt("0x" + data.slice(-64))) + 1); // tokenOfOwnerByIndex -> id = index + 1
+    else if (selector === "0xe7e242d4") result = "0x" + word64(BigInt("0x" + data.slice(10, 74)) * 10n ** 18n); // balanceOfNFT, scaled
+
+    return { ok: true, json: async () => ({ jsonrpc: "2.0", id: 1, result }) };
+  }) as unknown as typeof fetch;
+
+  const wallet = await readWalletStakes("0x1111111111111111111111111111111111111111");
+
+  assert.equal(wallet.count, STAKE_COUNT, "count reflects the wallet's real on-chain balance, uncapped");
+  assert.equal(wallet.stakes.length, MAX_STAKES, "only the first MAX_STAKES stakes are read");
+  assert.deepEqual(wallet.stakes.map((s) => s.id), Array.from({ length: MAX_STAKES }, (_, i) => BigInt(i + 1)));
+  assert.equal(wallet.totalSAero, wallet.stakes.reduce((a, s) => a + s.sAero, 0), "totalSAero sums only the stakes actually read, not the full count");
 });
 
 test("readCooldown decodes the LeafVoter's answer, trying the chain's next RPC URL after the first fails", async () => {
