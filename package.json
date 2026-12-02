@@ -59,6 +59,7 @@
     "ip-address": "^10.7.4",
     "proxy-addr": "^2.0.8",
     "body-parser": "^2.4.0",
-    "cross-spawn": "^7.1.2"
+    "cross-spawn": "^7.1.2",
+    "ws": "^8.23.1"
   }
 }
