@@ -19,7 +19,7 @@ import {
   steadyPools,
   trendOf,
 } from "./radar.js";
-import { currentSplitPays, readWalletStakes, timersByChain, untilText, withoutOwnSAero, MAX_STAKES, type WalletStakes } from "./stakes.js";
+import { currentSplitPays, readWalletStakes, timersByChain, untilText, withoutOwnSAero, walletTruncated, MAX_STAKES, type WalletStakes } from "./stakes.js";
 import type { V3ScanFile } from "./v3.js";
 import { formatError, parseAddress, padCol } from "./util.js";
 
@@ -193,6 +193,7 @@ async function cmdRecommend(args: string[]) {
         {
           checkedAt: scan.checkedAt,
           amountSAero: amount,
+          amountTruncated: wallet ? walletTruncated(wallet) : false,
           split: rows,
           splitUsdPerDay: pays,
           current: current ?? null,
@@ -209,6 +210,9 @@ async function cmdRecommend(args: string[]) {
   }
 
   console.log(`\nSuggested split for ${fmtNum(amount)} sAERO${chain ? ` on ${chainName(chain)}` : ""}:\n`);
+  if (wallet && walletTruncated(wallet)) {
+    console.log(`Note: this wallet has ${wallet.count} sAERO stakes; only the first ${MAX_STAKES} were read, so the amount above is a floor, not the full total.\n`);
+  }
   if (split.length === 0) {
     console.log("  No pool with at least 100,000 sAERO allocated is paying right now.\n");
     return;
@@ -238,6 +242,7 @@ export function walletToJson(w: WalletStakes) {
     address: w.address,
     stakeCount: w.count,
     totalSAero: w.totalSAero,
+    truncated: walletTruncated(w),
     stakes: w.stakes.map((s) => ({ id: s.id.toString(), sAero: s.sAero, chains: s.chains })),
     timers: timersByChain(w),
     notRead: w.failed,

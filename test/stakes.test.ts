@@ -7,6 +7,7 @@ import {
   readWalletStakes,
   timersByChain,
   untilText,
+  walletTruncated,
   withoutOwnSAero,
   LEAF_VOTER,
   MAX_STAKES,
@@ -146,6 +147,12 @@ test("readWalletStakes caps reads at MAX_STAKES while still reporting the wallet
   assert.equal(wallet.stakes.length, MAX_STAKES, "only the first MAX_STAKES stakes are read");
   assert.deepEqual(wallet.stakes.map((s) => s.id), Array.from({ length: MAX_STAKES }, (_, i) => BigInt(i + 1)));
   assert.equal(wallet.totalSAero, wallet.stakes.reduce((a, s) => a + s.sAero, 0), "totalSAero sums only the stakes actually read, not the full count");
+  assert.equal(walletTruncated(wallet), true, "more stakes exist on-chain than were read, so totalSAero is a floor, not the full total");
+});
+
+test("walletTruncated: false once every owned stake was read, true when the cap cut the read short", () => {
+  assert.equal(walletTruncated({ count: 3, stakes: [{}, {}, {}] as Stake[] }), false);
+  assert.equal(walletTruncated({ count: MAX_STAKES + 1, stakes: Array.from({ length: MAX_STAKES }) as Stake[] }), true);
 });
 
 test("readCooldown decodes the LeafVoter's answer, trying the chain's next RPC URL after the first fails", async () => {

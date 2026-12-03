@@ -89,6 +89,19 @@ export interface WalletStakes {
   failed: string[];
 }
 
+/**
+ * Whether the wallet owns more stakes than MAX_STAKES could read, so
+ * `totalSAero` (and anything built on it, like a split's amount) is a floor
+ * on the wallet's real holdings rather than the whole of them.
+ *
+ * `my-stakes` already says this in its own text output ("first N read"), but
+ * `recommend`/`recommend_allocation` hand `totalSAero` straight to the
+ * allocation split with no equivalent of their own — so a wallet split across
+ * more than MAX_STAKES stakes gets a split sized to less sAERO than it
+ * actually holds, with nothing in the response saying why.
+ */
+export const walletTruncated = (w: Pick<WalletStakes, "count" | "stakes">): boolean => w.count > w.stakes.length;
+
 /** The network's cooldown between moves of one stake, in seconds. */
 export async function readCooldown(chain: string): Promise<number> {
   return Number(big(await ethCall(chain, LEAF_VOTER, SEL_COOLDOWN)));

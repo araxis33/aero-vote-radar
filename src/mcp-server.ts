@@ -6,7 +6,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod";
 import { createRequire } from "node:module";
 import { ALLOCATE_URL, CHAIN_NAMES, fetchScan, moveInCost, poolToJson, rankPools, scanAgeHours, splitAllocationWithMoveCost, splitToText, steadyPools } from "./radar.js";
-import { currentSplitPays, readWalletStakes, timersByChain, withoutOwnSAero } from "./stakes.js";
+import { currentSplitPays, readWalletStakes, timersByChain, withoutOwnSAero, walletTruncated, MAX_STAKES } from "./stakes.js";
 import { formatError, parseAddress } from "./util.js";
 
 /**
@@ -112,9 +112,11 @@ server.registerTool(
     const scan = await fetchScan();
     const others = resolved.wallet ? withoutOwnSAero(scan, resolved.wallet) : scan;
     const split = splitAllocationWithMoveCost(rankPools(others, resolved.amount, chain).map((r) => r.gauge), resolved.amount, scan.moveCostUsd);
+    const truncated = resolved.wallet ? walletTruncated(resolved.wallet) : false;
     return json({
       checkedAt: scan.checkedAt,
       amountSAero: resolved.amount,
+      amountTruncated: truncated,
       split: split.map((s) => ({ ...poolToJson(s.gauge, scan.windowHours, s.amount), percent: Math.round(s.share * 100), sAero: s.amount })),
       splitUsdPerDay: split.reduce((a, s) => a + s.perDay, 0),
       splitText: splitToText(split),
@@ -123,7 +125,7 @@ server.registerTool(
       notRead: resolved.wallet ? resolved.wallet.failed : null,
       moveInUsd: moveInCost(split, scan),
       allocateUrl: ALLOCATE_URL,
-      note: `${SCAN_NOTE} Timers are Unix seconds when a stake may move again on that network. With an address, the wallet's own sAERO is left out of each pool's allocatedSAero, since the split moves it. moveInUsd is the one-time cross-chain fee to reach each network outside Base the split uses (null if the scan has no fee for one yet) — a stake holds a network 47 h before it can move again, so the split already leaves out a network whose fee this amount wouldn't earn back in that time. Do not describe the allocation as done: the user saves it on ${ALLOCATE_URL}.`,
+      note: `${SCAN_NOTE} Timers are Unix seconds when a stake may move again on that network. With an address, the wallet's own sAERO is left out of each pool's allocatedSAero, since the split moves it. moveInUsd is the one-time cross-chain fee to reach each network outside Base the split uses (null if the scan has no fee for one yet) — a stake holds a network 47 h before it can move again, so the split already leaves out a network whose fee this amount wouldn't earn back in that time.${truncated ? ` This wallet has more than ${MAX_STAKES} sAERO stakes; only the first ${MAX_STAKES} were read, so amountSAero (and the split sized to it) is a floor on the wallet's real holdings, not the full total.` : ""} Do not describe the allocation as done: the user saves it on ${ALLOCATE_URL}.`,
     });
   }),
 );
@@ -142,15 +144,17 @@ server.registerTool(
     const address = parseAddress(raw);
     if (!address) throw new Error(`Not a wallet address: ${raw}`);
     const [wallet, scan] = await Promise.all([readWalletStakes(address), fetchScan()]);
+    const truncated = walletTruncated(wallet);
     return json({
       address,
       stakeCount: wallet.count,
       totalSAero: wallet.totalSAero,
+      truncated,
       stakes: wallet.stakes.map((s) => ({ id: s.id.toString(), sAero: s.sAero, chains: s.chains })),
       timers: timersByChain(wallet),
       notRead: wallet.failed,
       current: currentSplitPays(wallet, scan),
-      note: "readyAt and timers are Unix seconds; 0 means the stake has never allocated on that network and can do so right away.",
+      note: `readyAt and timers are Unix seconds; 0 means the stake has never allocated on that network and can do so right away.${truncated ? ` This wallet has more than ${MAX_STAKES} sAERO stakes; only the first ${MAX_STAKES} (by stakeCount order) were read, so stakes/totalSAero are a floor, not the full total.` : ""}`,
     });
   }),
 );
