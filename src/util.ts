@@ -70,6 +70,25 @@ export function formatError(err: unknown): string {
 }
 
 /**
+ * Strips ASCII control characters (0x00–0x1F, 0x7F) from a token's on-chain
+ * `symbol()` return value.
+ *
+ * `symbol()` is a free-form string on a permissionless ERC-20 contract — anyone
+ * can deploy a token whose symbol is itself raw control bytes, an ANSI/terminal
+ * escape sequence included. That string flows straight into `poolName`
+ * (src/radar.ts) and from there into the CLI's plain `console.log` table
+ * (src/cli.ts), where a terminal interprets escape sequences rather than
+ * displaying them as text — clearing the screen, moving the cursor, or
+ * overwriting earlier output with spoofed text. `--json` and the MCP server
+ * already escape control characters via `JSON.stringify`, but sanitizing once
+ * where the symbol is first read (src/v3.ts's `readPoolMeta`) covers every
+ * consumer, the plain-text tables included.
+ */
+export function sanitizeSymbol(raw: string): string {
+  return raw.replace(/[\x00-\x1f\x7f]/g, "");
+}
+
+/**
  * Pads `value` to `width` for a fixed-width table column, truncating with an
  * ellipsis first if it's already at or past `width`.
  *

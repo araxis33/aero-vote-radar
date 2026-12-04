@@ -143,6 +143,17 @@ test("pool meta: a token symbol that fails to read is \"?\" rather than failing 
   assert.equal(await readPoolMeta(bad, "0xBad", new Map()), undefined);
 });
 
+test("pool meta: a token's on-chain symbol() is sanitized, since any ERC-20 contract can return raw control bytes (e.g. an ANSI escape sequence) there", async () => {
+  const c = fake({
+    "0xPool|token0": "0xTokenA",
+    "0xPool|token1": "0xTokenB",
+    "0xPool|tickSpacing": 100,
+    "0xTokenA|symbol": "\x1b[2J\x1b[HFAKE",
+    "0xTokenB|symbol": "USDC",
+  });
+  assert.deepEqual(await readPoolMeta(c, "0xPool", new Map()), { symbol0: "[2J[HFAKE", symbol1: "USDC", kind: "CL100" });
+});
+
 test("gauge point: pulled out of the Point struct at the end of gaugeStates' nine-field return", async () => {
   const point = { bias: 500n * e18, slope: 2n * e18, ts: 42, permanentStakeBalance: 10n * e18 };
   // gaugeStates returns (ceiling, claimed, lastSettlement, isRegistered, isActivated,

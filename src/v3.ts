@@ -1,5 +1,5 @@
 import { parseAbi, parseAbiItem, type Address } from "viem";
-import { mapWithConcurrency } from "./util.js";
+import { mapWithConcurrency, sanitizeSymbol } from "./util.js";
 
 /**
  * Reader for Aero (MetaDEX v3) — the system that replaced weekly veAERO
@@ -197,7 +197,7 @@ export async function readPoolMeta(c: V3Client, pool: Address, symbols: Map<stri
     ]);
     const sym = async (t: Address) => {
       const k = t.toLowerCase();
-      if (!symbols.has(k)) symbols.set(k, await read<string>(c, t, POOL_META_ABI, "symbol").catch(() => "?"));
+      if (!symbols.has(k)) symbols.set(k, sanitizeSymbol(await read<string>(c, t, POOL_META_ABI, "symbol").catch(() => "?")));
       return symbols.get(k)!;
     };
     const [symbol0, symbol1] = await Promise.all([sym(t0), sym(t1)]);

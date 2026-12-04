@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { formatError, isValidAddress, mapWithConcurrency, padCol, parseAddress } from "../src/util.js";
+import { formatError, isValidAddress, mapWithConcurrency, padCol, parseAddress, sanitizeSymbol } from "../src/util.js";
 
 test("isValidAddress accepts a well-formed 0x-prefixed 40-hex-character address", () => {
   assert.equal(isValidAddress("0x1234567890abcdef1234567890ABCDEF12345678"), true);
@@ -123,4 +123,16 @@ test("padCol truncates a value at or past the width and still separates it from 
 
 test("padCol never grows a column narrower than 1 character wide", () => {
   assert.equal(padCol("toolong", 1).length, 1);
+});
+
+test("sanitizeSymbol strips a raw ANSI escape sequence from a malicious token's on-chain symbol()", () => {
+  // \x1b[2J\x1b[H is "clear screen, move cursor home" — a token contract is free to
+  // return this verbatim from symbol(), and it would otherwise reach the CLI's
+  // plain console.log table as live terminal control codes rather than text.
+  assert.equal(sanitizeSymbol("\x1b[2J\x1b[HFAKE"), "[2J[HFAKE");
+});
+
+test("sanitizeSymbol strips other C0 control characters and the DEL byte, leaving ordinary symbols untouched", () => {
+  assert.equal(sanitizeSymbol("USD\x07C\x7f"), "USDC");
+  assert.equal(sanitizeSymbol("vAMM-VIRTUAL/cbBTC"), "vAMM-VIRTUAL/cbBTC");
 });
