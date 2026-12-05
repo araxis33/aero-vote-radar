@@ -138,7 +138,16 @@ export function buildTopAllocators(
  * network had the same cost without the same guard.
  */
 export async function scanTopAllocators(now: Date, n = TOP_ALLOCATORS): Promise<TopAllocatorsFile> {
-  const res = await fetch(DROMOS_BOARD_URL, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+  let res: Response;
+  try {
+    res = await fetch(DROMOS_BOARD_URL, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+  } catch (err) {
+    // Same gap as src/radar.ts's fetchScan: a DNS failure, connection refused, or
+    // the AbortSignal timing out makes `fetch` itself reject rather than resolve
+    // with a non-ok response, which otherwise surfaced as a bare "fetch
+    // failed"/"TimeoutError" with no mention of dromos.kitchen.
+    throw new Error(`Could not reach dromos.kitchen (${err instanceof Error ? err.message : String(err)}).`);
+  }
   if (!res.ok) throw new Error(`dromos.kitchen HTTP ${res.status}`);
   let board: DromosBoard;
   try {

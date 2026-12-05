@@ -44,7 +44,16 @@ export function dilutedPerDay(usdPerDay: number, weight: number, amount: number)
 }
 
 export async function fetchScan(url: string = DEFAULT_DATA_URL): Promise<V3ScanFile> {
-  const res = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+  let res: Response;
+  try {
+    res = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+  } catch (err) {
+    // DNS failure, connection refused, or the AbortSignal timing out — `fetch`
+    // itself rejects rather than resolving with a non-ok response, so without
+    // this it surfaced as a bare "fetch failed"/"TimeoutError" with no mention
+    // of which URL it was trying to reach, unlike every other failure path here.
+    throw new Error(`Could not reach the Aero scan at ${url} (${err instanceof Error ? err.message : String(err)}).`);
+  }
   if (!res.ok) throw new Error(`Could not load the Aero scan from ${url} (HTTP ${res.status}).`);
   let scan: V3ScanFile;
   try {

@@ -92,6 +92,14 @@ test("buildTopAllocators: dromos figures, latest move on any network, split from
   assert.equal(f.together.length, 2);
 });
 
+test("scanTopAllocators throws a clear error naming dromos.kitchen when the network request itself fails", async () => {
+  global.fetch = (async () => {
+    throw new TypeError("fetch failed");
+  }) as unknown as typeof fetch;
+
+  await assert.rejects(() => scanTopAllocators(new Date()), /Could not reach dromos\.kitchen \(fetch failed\)/);
+});
+
 test("scanTopAllocators throws a clear error on a non-ok HTTP response from the leaderboard", async () => {
   global.fetch = (async () => ({ ok: false, status: 503 })) as unknown as typeof fetch;
 

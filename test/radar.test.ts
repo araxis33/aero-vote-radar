@@ -143,6 +143,17 @@ test("fetchScan returns the parsed scan on a successful, live response", async (
   assert.deepEqual(await fetchScan("https://example.test/v3.json"), file);
 });
 
+test("fetchScan throws a clear error naming the URL when the network request itself fails", async () => {
+  global.fetch = (async () => {
+    throw new TypeError("fetch failed");
+  }) as unknown as typeof fetch;
+
+  await assert.rejects(
+    () => fetchScan("https://example.test/v3.json"),
+    /Could not reach the Aero scan at https:\/\/example\.test\/v3\.json \(fetch failed\)/,
+  );
+});
+
 test("fetchScan throws a clear error on a non-ok HTTP response", async () => {
   global.fetch = (async () => ({ ok: false, status: 503 })) as unknown as typeof fetch;
 
