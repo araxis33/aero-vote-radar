@@ -517,7 +517,15 @@ async function ethCall(data, to) {
 // `n` goes negative when a split's move-in fee outweighs what it earns over
 // the 47 h hold (small stake, pricier network) — the sign must come before
 // the $, not fall through into the 4-decimal branch as "$-1234.5000".
+// Exact zero is its own case, same as src/cli.ts's fmtUsd: without it, a
+// current split that places sAERO in a gauge the live scan no longer lists
+// (or lists at 0 weight) pays exactly 0 and printed as "$0.0000" instead of
+// "$0" — the only amount in the UI that fell through to the 4-decimal branch
+// despite rounding to nothing. A few callers already worked around this one
+// spot with their own `> 0 ? usd(...) : "$0"`; fixing it here covers every
+// other caller that doesn't.
 const usd = (n) => {
+  if (n === 0) return "$0";
   const sign = n < 0 ? "-" : "";
   const abs = Math.abs(n);
   return sign + (abs >= 1000 ? "$" + Math.round(abs).toLocaleString("en-US")
