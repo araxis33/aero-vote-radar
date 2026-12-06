@@ -2,21 +2,21 @@
 
 > Where sAERO earns the most on Aero (formerly Aerodrome), across its networks. Enter how much sAERO you hold and see what every pool pays you per day after your own stake dilutes it, plus the 47 h timer of your stakes on each network. Free, open source (MIT), read-only: no wallet connection, no signatures.
 
-Scanned from Aero's contracts on 7 networks: 2026-12-06T16:47:17.036Z. The scan re-runs every hour.
-Fees are what each pool swept to its allocators over the last 96 h; incentives are what projects stream right now. 1,041,747,811 sAERO is allocated across 592 pools.
+Scanned from Aero's contracts on 7 networks: 2026-12-06T17:47:20.185Z. The scan re-runs every hour.
+Fees are what each pool swept to its allocators over the last 96 h; incentives are what projects stream right now. 1,041,628,152 sAERO is allocated across 592 pools.
 
 ## Best pools for 10,000 sAERO right now
 
-- WETH/USDC (CL, Arbitrum): about $10.80 a day for 10,000 sAERO — fees $834.56/day, incentives $0.00/day, 763,014 sAERO in the pool
+- WETH/USDC (CL, Arbitrum): about $10.75 a day for 10,000 sAERO — fees $831.09/day, incentives $0.00/day, 763,007 sAERO in the pool
 - USDG/CRCL (CL, Robinhood Chain): about $7.70 a day for 10,000 sAERO — fees $2,015/day, incentives $0.00/day, 2,607,627 sAERO in the pool
-- USDC/OP (CL, OP Mainnet): about $7.66 a day for 10,000 sAERO — fees $89.36/day, incentives $0.00/day, 106,709 sAERO in the pool
-- fBOMB/USDC (vAMM, Base): about $7.37 a day for 10,000 sAERO — fees $358.33/day, incentives $0.00/day, 476,162 sAERO in the pool
-- BIO/WETH (CL, Base): about $7.35 a day for 10,000 sAERO — fees $103.94/day, incentives $0.00/day, 131,328 sAERO in the pool
-- USDC/wstETH (CL, OP Mainnet): about $7.29 a day for 10,000 sAERO — fees $236.52/day, incentives $0.00/day, 314,268 sAERO in the pool
-- USD₮0/kBTC (CL, Ink): about $6.88 a day for 10,000 sAERO — fees $754.63/day, incentives $0.00/day, 1,086,256 sAERO in the pool
-- WETH/cbXRP (CL, Base): about $6.84 a day for 10,000 sAERO — fees $4,035/day, incentives $0.00/day, 5,886,648 sAERO in the pool
-- AERO/fBOMB (vAMM, Base): about $6.77 a day for 10,000 sAERO — fees $428.45/day, incentives $0.00/day, 622,535 sAERO in the pool
-- GHO/USDC (CL, Ethereum): about $6.72 a day for 10,000 sAERO — fees $509.40/day, incentives $0.00/day, 747,882 sAERO in the pool
+- USDC/OP (CL, OP Mainnet): about $7.62 a day for 10,000 sAERO — fees $88.91/day, incentives $0.00/day, 106,709 sAERO in the pool
+- fBOMB/USDC (vAMM, Base): about $7.37 a day for 10,000 sAERO — fees $358.27/day, incentives $0.00/day, 476,161 sAERO in the pool
+- BIO/WETH (CL, Base): about $7.29 a day for 10,000 sAERO — fees $102.98/day, incentives $0.00/day, 131,328 sAERO in the pool
+- USDC/wstETH (CL, OP Mainnet): about $7.28 a day for 10,000 sAERO — fees $236.06/day, incentives $0.00/day, 314,266 sAERO in the pool
+- WETH/cbXRP (CL, Base): about $6.78 a day for 10,000 sAERO — fees $4,000/day, incentives $0.00/day, 5,888,060 sAERO in the pool
+- AERO/fBOMB (vAMM, Base): about $6.72 a day for 10,000 sAERO — fees $425.22/day, incentives $0.00/day, 622,535 sAERO in the pool
+- USD₮0/kBTC (CL, Ink): about $6.72 a day for 10,000 sAERO — fees $736.60/day, incentives $0.00/day, 1,086,256 sAERO in the pool
+- msUSD/msETH (CL, Base): about $6.54 a day for 10,000 sAERO — fees $2,017/day, incentives $0.00/day, 3,073,803 sAERO in the pool
 
 Pools with at least 100,000 sAERO. A larger amount dilutes each pool more and is better split across a few; the page splits any amount.
 
@@ -24,11 +24,11 @@ Pools with at least 100,000 sAERO. A larger amount dilutes each pool more and is
 
 Pools that paid at least half their own average in 75% of the hourly scans or more, best current pay first (the same pay as the list above: fees over the scan window plus incentives now, for 10,000 sAERO):
 
-- BIO/WETH (CL, Base): $7.35 a day now, average $4.48, lowest hour $1.04, held up 125 of 166 hours
-- USDC/wstETH (CL, OP Mainnet): $7.29 a day now, average $17.12, lowest hour $8.95, held up 35 of 35 hours
-- tBTC/WETH (CL, Base): $6.08 a day now, average $8.85, lowest hour $2.74, held up 50 of 63 hours
-- WETH/TIBBIR (CL, Base): $6.07 a day now, average $4.51, lowest hour $1.10, held up 149 of 168 hours
-- MOCA/USDC (CL, Base): $6.06 a day now, average $3.84, lowest hour $1.35, held up 144 of 168 hours
+- BIO/WETH (CL, Base): $7.29 a day now, average $4.49, lowest hour $1.04, held up 126 of 166 hours
+- USDC/wstETH (CL, OP Mainnet): $7.28 a day now, average $16.94, lowest hour $8.95, held up 36 of 36 hours
+- WETH/TIBBIR (CL, Base): $6.19 a day now, average $4.52, lowest hour $1.10, held up 148 of 168 hours
+- tBTC/WETH (CL, Base): $6.04 a day now, average $8.75, lowest hour $2.72, held up 50 of 64 hours
+- MOCA/USDC (CL, Base): $6.03 a day now, average $3.85, lowest hour $1.35, held up 144 of 168 hours
 
 ## How allocation works on Aero
 
