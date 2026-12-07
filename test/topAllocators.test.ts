@@ -57,6 +57,11 @@ test("pickTop: a position with no `p` field at all (untrusted JSON) is excluded,
   assert.deepEqual(pickTop(board).map((p) => p.id), ["1"]);
 });
 
+test("pickTop: a position with a non-numeric id is excluded, not a crash (scanTopAllocators would otherwise pass it to BigInt())", () => {
+  const board: DromosBoard = { asOf: "", minSize: 10_000, positions: [pos("1", 1), pos("0xabc", 2), pos("", 3), pos("4.5", 4)] };
+  assert.deepEqual(pickTop(board).map((p) => p.id), ["1"]);
+});
+
 test("splitOf: shares of what is placed across networks, gauges lower-cased, largest first", () => {
   const s = splitOf({ base: on(1, ["0xAA", 30], ["0xBB", 10]), arbitrum: on(2, ["0xCC", 60]), ink: on(0) });
   assert.deepEqual(s, [

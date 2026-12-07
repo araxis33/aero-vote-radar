@@ -70,10 +70,18 @@ export interface TopAllocatorsFile {
  * key. `p.p["7d"]` would throw on that rather than filter it out, taking down
  * the whole scan instead of just excluding that one position — the same
  * failure mode prices.ts already guards against for malformed DefiLlama rows.
+ *
+ * `p.id` is checked the same way: it's the position's on-chain token id, and
+ * scanTopAllocators later passes it straight to `BigInt(p.id)` to read that
+ * stake's splits. A non-numeric id (empty, a hex address, anything else this
+ * untrusted feed could hand back) would throw out of `BigInt()` instead of
+ * `Array.prototype.filter`'s predicate, which — unlike a position excluded
+ * here — isn't caught anywhere, so it would take the whole scan down the same
+ * way a missing `p` field would without this filter.
  */
 export function pickTop(board: DromosBoard, n = TOP_ALLOCATORS): DromosBoard["positions"] {
   return board.positions
-    .filter((p) => p.p?.["7d"]?.[0] != null)
+    .filter((p) => p.p?.["7d"]?.[0] != null && /^\d+$/.test(p.id))
     .sort((a, b) => (a.p["7d"][0] as number) - (b.p["7d"][0] as number))
     .slice(0, n);
 }
