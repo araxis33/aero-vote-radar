@@ -27,6 +27,11 @@ test("parseChainFlag: known network, any case; null for an unknown or missing va
   assert.equal(parseChainFlag(["--chain"]), null);
 });
 
+test("parseChainFlag: trims incidental whitespace, e.g. a trailing newline from a shell variable", () => {
+  assert.equal(parseChainFlag(["--chain", "base\n"]), "base");
+  assert.equal(parseChainFlag(["--chain", " Arbitrum "]), "arbitrum");
+});
+
 test("fmtUsd keeps cents under $1,000 and four places under $1", () => {
   assert.equal(fmtUsd(1234.6), "$1,235");
   assert.equal(fmtUsd(3.456), "$3.46");

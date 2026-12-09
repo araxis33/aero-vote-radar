@@ -89,11 +89,19 @@ export function parseAmountFlag(args: string[], fallback: number | undefined): n
   return Number.isFinite(n) && n > 0 ? n : undefined;
 }
 
-/** `--chain`: one of CHAIN_NAMES' keys; absent means every network, `null` a bad value. */
+/**
+ * `--chain`: one of CHAIN_NAMES' keys; absent means every network, `null` a bad value.
+ *
+ * Trimmed first, the same reason `parseAddress` (src/util.ts) trims a wallet
+ * address: a value built from a shell variable or script ("--chain $NETWORK")
+ * can carry a trailing newline or incidental whitespace with no visible sign of
+ * it, and `"base\n"` is otherwise rejected as an unknown network exactly like a
+ * genuine typo, even though the network name itself is fine.
+ */
 export function parseChainFlag(args: string[]): string | undefined | null {
   const raw = getFlag(args, "chain");
   if (raw === undefined) return hasFlag(args, "chain") ? null : undefined;
-  const key = raw.toLowerCase();
+  const key = raw.trim().toLowerCase();
   return key in CHAIN_NAMES ? key : null;
 }
 
