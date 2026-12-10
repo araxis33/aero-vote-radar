@@ -5,7 +5,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import { createRequire } from "node:module";
-import { ALLOCATE_URL, CHAIN_NAMES, fetchScan, moveInCost, normalizeChainKey, poolToJson, rankPools, scanAgeHours, splitAllocationWithMoveCost, splitToText, steadyPools } from "./radar.js";
+import { ALLOCATE_URL, CHAIN_NAMES, fetchScan, moveInCost, normalizeChainKey, poolToJson, rankPools, scanAgeHours, splitToText, steadyPools, steadySplitWithMoveCost } from "./radar.js";
 import { currentSplitPays, readWalletStakes, timersByChain, withoutOwnSAero, walletTruncated, MAX_STAKES } from "./stakes.js";
 import { formatError, parseAddress } from "./util.js";
 
@@ -111,7 +111,7 @@ server.registerTool(
   {
     title: "Recommend how to split sAERO across Aero pools",
     description:
-      "Suggests how to allocate sAERO across up to 3 Aero pools in 5% steps: each step goes where it adds the most after dilution, so a large stake spreads out instead of crowding one pool. Pass `amount`, or `address` to read the wallet's sAERO on-chain — then the answer also has what its current split pays and its 47 h timer on each network (a stake can move only 47 h after its last allocation there). Output only: this tool holds no keys and sends nothing. The user enters the split themselves on Aero's Allocate page; Aero has no link that pre-fills it.",
+      "Picks up to 3 Aero pools that kept paying hour after hour and splits sAERO evenly among them. If none qualifies, it suggests the best split after dilution. Pass `amount`, or `address` to read the wallet's sAERO on-chain — then the answer also has what its current split pays and its 47 h timer on each network (a stake can move only 47 h after its last allocation there). Output only: this tool holds no keys and sends nothing. The user enters the split themselves on Aero's Allocate page; Aero has no link that pre-fills it.",
     inputSchema: {
       amount: z.number().positive().optional().describe("sAERO to allocate. Pass this or address."),
       address: z.string().optional().describe("A Base wallet whose sAERO stakes to read. Pass this or amount."),
@@ -122,12 +122,13 @@ server.registerTool(
     const resolved = await resolveSAero(amount, address);
     const scan = await fetchScan();
     const others = resolved.wallet ? withoutOwnSAero(scan, resolved.wallet) : scan;
-    const split = splitAllocationWithMoveCost(rankPools(others, resolved.amount, chain).map((r) => r.gauge), resolved.amount, scan.moveCostUsd);
+    const { split, steady } = steadySplitWithMoveCost(rankPools(others, resolved.amount, chain).map((r) => r.gauge), resolved.amount, scan.moveCostUsd);
     const truncated = resolved.wallet ? walletTruncated(resolved.wallet) : false;
     return json({
       checkedAt: scan.checkedAt,
       amountSAero: resolved.amount,
       amountTruncated: truncated,
+      steady,
       split: split.map((s) => ({ ...poolToJson(s.gauge, scan.windowHours, s.amount), percent: Math.round(s.share * 100), sAero: s.amount })),
       splitUsdPerDay: split.reduce((a, s) => a + s.perDay, 0),
       splitText: splitToText(split),

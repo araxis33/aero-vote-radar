@@ -16,8 +16,8 @@ import {
   poolToJson,
   rankPools,
   scanAgeHours,
-  splitAllocationWithMoveCost,
   steadyPools,
+  steadySplitWithMoveCost,
   trendOf,
 } from "./radar.js";
 import { currentSplitPays, readWalletStakes, timersByChain, untilText, withoutOwnSAero, walletTruncated, MAX_STAKES, type WalletStakes } from "./stakes.js";
@@ -181,7 +181,7 @@ async function cmdRecommend(args: string[]) {
     return;
   }
   const others = wallet ? withoutOwnSAero(scan, wallet) : scan;
-  const split = splitAllocationWithMoveCost(rankPools(others, amount, chain).map((r) => r.gauge), amount, scan.moveCostUsd);
+  const { split, steady } = steadySplitWithMoveCost(rankPools(others, amount, chain).map((r) => r.gauge), amount, scan.moveCostUsd);
   const pays = split.reduce((a, s) => a + s.perDay, 0);
   const current = wallet ? currentSplitPays(wallet, scan) : undefined;
   const moveIn = moveInCost(split, scan);
@@ -194,6 +194,7 @@ async function cmdRecommend(args: string[]) {
           checkedAt: scan.checkedAt,
           amountSAero: amount,
           amountTruncated: wallet ? walletTruncated(wallet) : false,
+          steady,
           split: rows,
           splitUsdPerDay: pays,
           current: current ?? null,
@@ -209,7 +210,7 @@ async function cmdRecommend(args: string[]) {
     return;
   }
 
-  console.log(`\nSuggested split for ${fmtNum(amount)} sAERO${chain ? ` on ${chainName(chain)}` : ""}:\n`);
+  console.log(`\n${steady ? "Steady pick: " : ""}Suggested split for ${fmtNum(amount)} sAERO${chain ? ` on ${chainName(chain)}` : ""}:\n`);
   if (wallet && walletTruncated(wallet)) {
     console.log(`Note: this wallet has ${wallet.count} sAERO stakes; only the first ${MAX_STAKES} were read, so the amount above is a floor, not the full total.\n`);
   }
@@ -301,9 +302,9 @@ Commands:
       after hour. --chain: ${Object.keys(CHAIN_NAMES).join(", ")}.
 
   recommend (--amount N | --address 0x...) [--chain NAME] [--json]
-      Suggest a split over up to 3 pools in 5% steps, the one that earns the
-      most after dilution. --address reads your sAERO on-chain and adds your
-      current split and your 47 h timers on each network.
+      Split evenly across up to 3 steady pools. If none qualifies, suggest the
+      best split after dilution in 5% steps. --address reads your sAERO on-chain
+      and adds your current split and your 47 h timers on each network.
 
   my-stakes <address> [--json]
       Your stakes, what each has allocated where, the 47 h timer on each

@@ -104,7 +104,7 @@ export function rankPools(scan: V3ScanFile, amount: number, chain?: string): Ran
 
 export interface SplitRow {
   gauge: V3ScanGauge;
-  /** Fraction of `amount`, a multiple of 1 / SPLIT_STEPS. */
+  /** Fraction of the total sAERO assigned to this pool. */
   share: number;
   amount: number;
   perDay: number;
@@ -215,6 +215,9 @@ export function moveInCost(split: readonly Pick<SplitRow, "gauge">[], scan: Pick
   return { usd, chains };
 }
 
+const moveInFee = (chain: string, moveCostUsd: V3ScanFile["moveCostUsd"]): number | undefined =>
+  chain === "base" ? 0 : moveCostUsd?.[chain]?.usd;
+
 /**
  * `splitAllocation`, but a network outside Base stays in the split only if what
  * it's given there earns back that network's one-time move-in fee
@@ -231,7 +234,7 @@ export function splitAllocationWithMoveCost(
   amount: number,
   moveCostUsd: V3ScanFile["moveCostUsd"],
 ): SplitRow[] {
-  const feeOf = (chain: string): number | undefined => (chain === "base" ? 0 : moveCostUsd?.[chain]?.usd);
+  const feeOf = (chain: string) => moveInFee(chain, moveCostUsd);
   let candidates = pools.filter((g) => feeOf(chainOf(g)) !== undefined);
   for (;;) {
     const split = splitAllocation(candidates, amount);
@@ -242,6 +245,49 @@ export function splitAllocationWithMoveCost(
     if (losing.length === 0) return split;
     candidates = candidates.filter((g) => !losing.includes(chainOf(g)));
   }
+}
+
+export function evenPercents(n: number): number[] {
+  return Array.from({ length: n }, (_, i) => Math.floor(100 / n) + (i < 100 % n ? 1 : 0));
+}
+
+/** Mirrors the page's arSteadySplit. Pass pools in rankPools order. */
+export function steadySplitWithMoveCost(
+  pools: readonly V3ScanGauge[],
+  amount: number,
+  moveCostUsd: V3ScanFile["moveCostUsd"],
+): { split: SplitRow[]; steady: boolean } {
+  if (!(amount > 0)) return { split: [], steady: false };
+
+  const feeOf = (chain: string) => moveInFee(chain, moveCostUsd);
+  const holdDays = ALLOCATION_HOLD_HOURS / 24;
+  const steadyPools = pools
+    .filter((g) => isSteady(g.steady) && feeOf(chainOf(g)) !== undefined)
+    .sort((a, b) => b.steady!.minPer10k - a.steady!.minPer10k);
+  const picked: V3ScanGauge[] = [];
+  const minShareAmount = amount * Math.min(...evenPercents(MAX_POOLS)) / 100;
+  for (const g of steadyPools) {
+    if (picked.length === MAX_POOLS) break;
+    const chain = chainOf(g);
+    const fee = picked.some((p) => chainOf(p) === chain) ? 0 : feeOf(chain)!;
+    if (steadyNow(g, minShareAmount) * holdDays > fee) picked.push(g);
+  }
+
+  if (picked.length === 0) {
+    const candidates = pools.filter((g) => {
+      const fee = feeOf(chainOf(g));
+      return fee !== undefined && steadyNow(g, amount) * holdDays > fee;
+    });
+    return { split: splitAllocationWithMoveCost(candidates, amount, moveCostUsd), steady: false };
+  }
+
+  const percents = evenPercents(picked.length);
+  const split = picked.map((g, i) => {
+    const share = percents[i] / 100;
+    const allocated = (amount * percents[i]) / 100;
+    return { gauge: g, share, amount: allocated, perDay: steadyNow(g, allocated) };
+  });
+  return { split, steady: true };
 }
 
 /** How long it takes `perDay` to earn back `cost`, as text; "" when `perDay` isn't positive. */
