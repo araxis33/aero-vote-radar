@@ -2,6 +2,7 @@ import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import {
   dilutedPerDay,
+  evenPercents,
   fetchScan,
   moveInCost,
   normalizeChainKey,
@@ -14,6 +15,7 @@ import {
   splitAllocationWithMoveCost,
   splitToText,
   steadyPools,
+  steadySplitWithMoveCost,
   trendOf,
   MAX_POOLS,
 } from "../src/radar.js";
@@ -116,6 +118,68 @@ test("splitAllocationWithMoveCost keeps a network whose share does earn back its
 test("splitAllocationWithMoveCost returns nothing once every reachable network is excluded", () => {
   const opt = g("OPT", 190_000, 60, { chain: "optimism" });
   assert.deepEqual(splitAllocationWithMoveCost([opt], 1_000, { optimism: { usd: 1000, samples: 10 } }), []);
+});
+
+test("evenPercents gives the first pools any leftover percentage points", () => {
+  assert.deepEqual(evenPercents(0), []);
+  assert.deepEqual(evenPercents(1), [100]);
+  assert.deepEqual(evenPercents(2), [50, 50]);
+  assert.deepEqual(evenPercents(3), [34, 33, 33]);
+});
+
+test("steadySplitWithMoveCost picks the three highest minimums and splits 34/33/33", () => {
+  const st = { held: 18, of: 24, avgPer10k: 5, minPer10k: 1 };
+  const pools = [
+    g("A", 190_000, 100, { steady: st }),
+    g("B", 190_000, 90, { steady: { ...st, minPer10k: 3 } }),
+    g("C", 190_000, 80, { steady: { ...st, minPer10k: 2 } }),
+    g("D", 190_000, 70, { steady: { ...st, minPer10k: 4 } }),
+  ];
+  const { split, steady } = steadySplitWithMoveCost(pools, 10_000, undefined);
+  assert.equal(steady, true);
+  assert.deepEqual(split.map((s) => s.gauge.symbol0), ["D", "B", "C"]);
+  assert.deepEqual(split.map((s) => s.share), [0.34, 0.33, 0.33]);
+  assert.deepEqual(split.map((s) => s.amount), [3400, 3300, 3300]);
+  assert.deepEqual(split.map((s) => s.perDay), [
+    dilutedPerDay(70, 190_000, 3400),
+    dilutedPerDay(90, 190_000, 3300),
+    dilutedPerDay(80, 190_000, 3300),
+  ]);
+});
+
+test("steadySplitWithMoveCost leaves a hot non-steady pool out of a steady split", () => {
+  const calm = g("CALM", 190_000, 50, { steady: { held: 24, of: 24, avgPer10k: 3, minPer10k: 2 } });
+  const hot = g("HOT", 190_000, 500, { steady: { held: 17, of: 24, avgPer10k: 10, minPer10k: 4 } });
+  const { split, steady } = steadySplitWithMoveCost([hot, calm], 10_000, undefined);
+  assert.equal(steady, true);
+  assert.deepEqual(split.map((s) => [s.gauge.symbol0, s.share]), [["CALM", 1]]);
+});
+
+test("steadySplitWithMoveCost skips a network whose 33% share would not earn its fee in 47 h", () => {
+  const st = { held: 24, of: 24, avgPer10k: 5, minPer10k: 3 };
+  const opt = g("OPT", 190_000, 100, { chain: "optimism", steady: st });
+  const base = g("BASE", 190_000, 90, { steady: { ...st, minPer10k: 2 } });
+  const { split, steady } = steadySplitWithMoveCost([opt, base], 10_000, { optimism: { usd: 4, samples: 10 } });
+  assert.equal(steady, true);
+  assert.deepEqual(split.map((s) => s.gauge.symbol0), ["BASE"]);
+});
+
+test("steadySplitWithMoveCost skips a steady pool on a network with an unknown fee", () => {
+  const st = { held: 24, of: 24, avgPer10k: 5, minPer10k: 3 };
+  const eth = g("ETH", 190_000, 500, { chain: "ethereum", steady: st });
+  const base = g("BASE", 190_000, 50, { steady: { ...st, minPer10k: 2 } });
+  const { split, steady } = steadySplitWithMoveCost([eth, base], 10_000, {});
+  assert.equal(steady, true);
+  assert.deepEqual(split.map((s) => s.gauge.symbol0), ["BASE"]);
+});
+
+test("steadySplitWithMoveCost falls back to greedy and drops a network that loses on the split", () => {
+  const base = g("BASE", 100_000, 10);
+  const opt = g("OPT", 100_000, 10, { chain: "optimism" });
+  const amount = 200_000;
+  // Optimism earns over $11 with the full stake and under $11 with half.
+  const result = steadySplitWithMoveCost([base, opt], amount, { optimism: { usd: 11, samples: 10 } });
+  assert.deepEqual(result, { split: splitAllocation([base], amount), steady: false });
 });
 
 test("trendOf says new under 36 h of data, then compares the last 24 h with the window", () => {
