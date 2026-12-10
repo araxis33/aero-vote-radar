@@ -5,7 +5,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import { createRequire } from "node:module";
-import { ALLOCATE_URL, CHAIN_NAMES, fetchScan, moveInCost, poolToJson, rankPools, scanAgeHours, splitAllocationWithMoveCost, splitToText, steadyPools } from "./radar.js";
+import { ALLOCATE_URL, CHAIN_NAMES, fetchScan, moveInCost, normalizeChainKey, poolToJson, rankPools, scanAgeHours, splitAllocationWithMoveCost, splitToText, steadyPools } from "./radar.js";
 import { currentSplitPays, readWalletStakes, timersByChain, withoutOwnSAero, walletTruncated, MAX_STAKES } from "./stakes.js";
 import { formatError, parseAddress } from "./util.js";
 
@@ -60,8 +60,19 @@ const server = new McpServer({
   version,
 });
 
-const chainSchema = z
-  .enum(Object.keys(CHAIN_NAMES) as [string, ...string[]])
+/**
+ * `chain`'s raw value, normalized the same way src/cli.ts's `--chain` is
+ * (normalizeChainKey, src/radar.ts): trimmed and lowercased before the enum
+ * check. An MCP client can send "Base" or a value with incidental whitespace
+ * just as easily as a shell script can — without this, `z.enum` rejected both
+ * outright as an unknown network, even though every key in CHAIN_NAMES is
+ * already a valid chain, just not in that exact case. A value that still
+ * doesn't match any key (normalizeChainKey returns undefined) is passed
+ * through unchanged so the enum reports it as invalid, rather than `undefined`
+ * being mistaken for "no chain given, every network".
+ */
+export const chainSchema = z
+  .preprocess((v) => (typeof v === "string" ? normalizeChainKey(v) ?? v : v), z.enum(Object.keys(CHAIN_NAMES) as [string, ...string[]]))
   .optional()
   .describe("Only pools on this network. Omit for all networks.");
 

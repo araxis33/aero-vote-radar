@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { resolveSAero } from "../src/mcp-server.js";
+import { chainSchema, resolveSAero } from "../src/mcp-server.js";
 
 // A valid `address` reads the wallet over RPC, so that branch is exercised live
 // via the MCP server and the CLI; these cover every branch that doesn't.
@@ -19,4 +19,14 @@ test("resolveSAero rejects something that is not an address", async () => {
 
 test("resolveSAero returns the given amount unchanged when no address is given", async () => {
   assert.deepEqual(await resolveSAero(25000, undefined), { amount: 25000, wallet: undefined });
+});
+
+test("chainSchema accepts any case and incidental whitespace, like the CLI's --chain", () => {
+  assert.equal(chainSchema.parse("Arbitrum"), "arbitrum");
+  assert.equal(chainSchema.parse(" base\n"), "base");
+  assert.equal(chainSchema.parse(undefined), undefined);
+});
+
+test("chainSchema rejects an unknown network", () => {
+  assert.throws(() => chainSchema.parse("eth"));
 });

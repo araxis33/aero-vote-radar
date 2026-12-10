@@ -4,6 +4,7 @@ import {
   dilutedPerDay,
   fetchScan,
   moveInCost,
+  normalizeChainKey,
   paybackText,
   poolName,
   poolToJson,
@@ -31,6 +32,14 @@ const g = (sym: string, weight: number, fees: number, extra: Partial<V3ScanGauge
 
 const scan = (gauges: V3ScanGauge[], windowHours = 66.4): V3ScanFile => ({
   checkedAt: "2026-10-25T16:47:00.000Z", chain: "all", status: "live", windowHours, gauges,
+});
+
+test("normalizeChainKey trims and lowercases, and rejects an unknown network", () => {
+  assert.equal(normalizeChainKey("Arbitrum"), "arbitrum");
+  assert.equal(normalizeChainKey(" base\n"), "base");
+  assert.equal(normalizeChainKey("ROBINHOOD"), "robinhood");
+  assert.equal(normalizeChainKey("eth"), undefined);
+  assert.equal(normalizeChainKey(""), undefined);
 });
 
 test("dilutedPerDay counts the user's own stake in the pool", () => {

@@ -33,6 +33,19 @@ export const CHAIN_NAMES: Record<string, string> = {
 
 export const chainOf = (g: Pick<V3ScanGauge, "chain">) => g.chain || "base";
 export const chainName = (chain: string) => CHAIN_NAMES[chain] ?? chain;
+
+/**
+ * Trims and lowercases `raw`, returning it only if it then matches one of
+ * CHAIN_NAMES' keys; undefined otherwise. Shared by src/cli.ts's `--chain`
+ * flag and src/mcp-server.ts's `chain` tool parameter, so a client of either
+ * one gets the same case-insensitive, whitespace-tolerant match instead of
+ * two interfaces to the same scan disagreeing on what counts as "base".
+ */
+export function normalizeChainKey(raw: string): string | undefined {
+  const key = raw.trim().toLowerCase();
+  return key in CHAIN_NAMES ? key : undefined;
+}
+
 export const poolName = (g: Pick<V3ScanGauge, "symbol0" | "symbol1" | "pool">) =>
   g.symbol0 ? `${g.symbol0}/${g.symbol1}` : `${g.pool.slice(0, 6)}…${g.pool.slice(-4)}`;
 /** Fees over the scan window plus incentives streaming now, per day, for the whole pool. */
