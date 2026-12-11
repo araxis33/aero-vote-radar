@@ -34,9 +34,12 @@ No API keys, no wallet connection, no signatures: it reads, you allocate.
 - **Prices your own dilution.** A pool paying $100 a day to 90,000 sAERO pays
   your 10,000 sAERO $10, not the $11 the pre-stake rate suggests. Every figure
   is what *your* amount earns once it joins the pool.
-- **Splits a large stake.** Past a certain size, a second pool beats piling
-  more into the first. The split is built in 5% steps, each going where it adds
-  the most, and kept to at most 3 pools so it can be typed into Aero by hand.
+- **Splits a large stake.** `recommend`/`recommend_allocation` first try to
+  split evenly across up to 3 pools that have paid steadily, each only kept if
+  the stake earns back that network's move-in fee within the 47 h hold. If no
+  pool qualifies, it falls back to the best split after dilution: built in 5%
+  steps, each going where it adds the most, and kept to at most 3 pools so it
+  can be typed into Aero by hand.
 - **Shows which pools keep paying.** Each hour's rate is kept for 30 days, open
   in `docs/data/v3-history.json`. A pool is *steady* when at least 75% of 24+
   hourly samples over the last week paid half its own average or more. A pool that paid once in a burst doesn't make that list.
