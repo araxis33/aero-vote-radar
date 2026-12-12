@@ -567,6 +567,28 @@ const AR_MIN_WEIGHT = 100000;
 const AR_MAX_POOLS = 3;
 const AR_STEPS = 20;
 const AR_MAX_STAKES = 20;
+// Each stake's id + power lookup costs two serial RPC round trips (tokenOfOwnerByIndex,
+// then balanceOfNFT), so reading all AR_MAX_STAKES one after another could mean up to 40
+// sequential round trips before a wallet with many stakes even gets to its per-network
+// reads (which already run in parallel, below) — the same gap src/stakes.ts's
+// STAKE_READ_CONCURRENCY closes for the CLI/MCP server, left open here.
+const AR_STAKE_READ_CONCURRENCY = 5;
+
+// Runs `fn` over `items` with at most `limit` in flight at once, preserving order —
+// src/util.ts's mapWithConcurrency, inlined since this page has no module imports.
+async function arMapConcurrent(items, limit, fn) {
+  const results = new Array(items.length);
+  let next = 0;
+  async function worker() {
+    for (;;) {
+      const i = next++;
+      if (i >= items.length) return;
+      results[i] = await fn(items[i], i);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return results;
+}
 
 const AR_CHAIN_NAMES = { base: "Base", ethereum: "Ethereum", optimism: "OP Mainnet", arbitrum: "Arbitrum", ink: "Ink", robinhood: "Robinhood Chain", arc: "Arc" };
 // Endpoints that answer eth_call from a browser (CORS), measured 2026-10-24.
@@ -1089,12 +1111,12 @@ async function arReadStakeOn(chain, id, cooldown) {
 async function arReadWallet(addr) {
   const big = (hex) => BigInt(hex === "0x" ? 0 : hex);
   const count = Number(big(await ethCall(SEL_BALANCE_OF + word(addr), AR_VE)));
-  const stakes = [];
-  for (let i = 0; i < Math.min(count, AR_MAX_STAKES); i++) {
+  const indices = Array.from({ length: Math.min(count, AR_MAX_STAKES) }, (_, i) => i);
+  const stakes = await arMapConcurrent(indices, AR_STAKE_READ_CONCURRENCY, async (i) => {
     const id = big(await ethCall(AR_SEL_TOKEN_OF_OWNER + word(addr) + hexOf(i), AR_VE));
     const power = Number(big(await ethCall(SEL_POWER_OF + hexOf(id), AR_VE))) / 1e18;
-    stakes.push({ id, power, chains: {} });
-  }
+    return { id, power, chains: {} };
+  });
   // Networks are read in parallel; one that doesn't answer is reported, not fatal.
   const failed = [];
   await Promise.all(Object.keys(AR_CHAIN_NAMES).map(async (chain) => {
