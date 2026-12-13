@@ -41,3 +41,23 @@ test("llms.txt steadiest pools use the same pay as the page: window fees, not th
   assert.match(part, /- EVEN\/USDC \(CL, Base\): \$5\.00 a day now/);
   assert.match(part, /- HOT\/USDC \(CL, Base\): \$2\.00 a day now/);
 });
+
+test("llms.txt says plainly when no pool qualifies for the best-pools list", () => {
+  const txt = renderV3LlmsTxt(scan([g("SMALL", 50_000, 1000)])); // under 100,000 sAERO: filtered out
+  const part = txt.split("## Best pools")[1].split("##")[0];
+  assert.match(part, /No pool with at least 100,000 sAERO paid anything in this scan\. Open the page for the live view\./);
+});
+
+test("llms.txt counts one live network with singular grammar, and formats a $1,000+ pool without decimals", () => {
+  const big = g("BIG", 100_000, 20_000); // per10k ≈ $1,818, well past usd()'s $1,000 cutoff
+  const txt = renderV3LlmsTxt({ ...scan([big]), chains: { base: { status: "live", windowHours: 66.4, gauges: 1 } } });
+  assert.match(txt, /on 1 network:/);
+  assert.doesNotMatch(txt, /on 1 networks:/);
+  assert.match(txt, /- BIG\/USDC \(CL, Base\): about \$1,818 a day for 10,000 sAERO — fees \$20,000\/day/);
+});
+
+test("llms.txt falls back to the pool address and a bare \"?\" when a pool has no symbols or kind", () => {
+  const bare = g("IGNORED", 190_000, 100, { symbol0: undefined, symbol1: undefined, kind: undefined, pool: "0xabc123" as `0x${string}` });
+  const txt = renderV3LlmsTxt(scan([bare]));
+  assert.match(txt, /- 0xabc123 \(\?, Base\): about \$5\.00 a day/);
+});
