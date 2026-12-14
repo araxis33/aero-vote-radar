@@ -167,6 +167,31 @@ test("readCooldown decodes the LeafVoter's answer, trying the chain's next RPC U
   assert.equal(calls, 2, "a failed RPC should not be fatal while the chain has another URL configured");
 });
 
+// A 200 response can still carry a JSON-RPC-level error (e.g. a node's own rate
+// limit or "execution reverted") rather than a `result` — a distinct failure
+// shape from both the HTTP-level `!res.ok` and the network-level throw the
+// other tests here already cover. ethCall must treat it the same way: not
+// fatal while another URL remains, same retry path as any other failure.
+test("readCooldown treats a 200 response carrying a JSON-RPC error the same as a failed request, and tries the next RPC URL", async () => {
+  let calls = 0;
+  global.fetch = (async () => {
+    calls++;
+    if (calls === 1) return { ok: true, json: async () => ({ error: { message: "rate limit exceeded" } }) };
+    return okResult(wn(172_800));
+  }) as unknown as typeof fetch;
+
+  assert.equal(await readCooldown("ethereum"), 172_800);
+  assert.equal(calls, 2, "a JSON-RPC error response should not be fatal while the chain has another URL configured");
+});
+
+// When every configured URL answers with a JSON-RPC error, ethCall's own
+// `lastErr` (not a generic "no RPC answered") must surface — and fall back to
+// a plain "rpc error" when the node's error object carries no message.
+test("readCooldown rejects with the JSON-RPC error's own message once every RPC URL has failed the same way", async () => {
+  global.fetch = (async () => ({ ok: true, json: async () => ({ error: {} }) })) as unknown as typeof fetch;
+  await assert.rejects(() => readCooldown("ethereum"), /rpc error/);
+});
+
 test("readStakeOn decodes lastAllocated, derives readyAt from cooldown minus the reduction, and decodes each allocation", async () => {
   const gauge = "0x0000000000000000000000000000000000005678";
   global.fetch = (async (_url: string, init?: RequestInit) => {
