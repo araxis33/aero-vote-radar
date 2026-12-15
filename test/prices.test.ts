@@ -208,6 +208,30 @@ test("getTokenPrices splits a large token list into multiple batched requests", 
   for (const t of tokens) assert.equal(prices.get(t.toLowerCase())?.price, 1);
 });
 
+// Every network but Base calls getTokenPrices with an explicit `chain` (src/v3-cli.ts's
+// scanChain, one call per one of Aero's 7 networks) — a path no other test here exercises,
+// so the cache-keying this module documents for it (src/prices.ts's `ck`: Base keeps the
+// bare address, every other chain is prefixed) had nothing checking it actually holds.
+// Without the prefix, the same token address deployed on two networks — not unusual for a
+// bridged asset — would collide on one cache entry and silently serve one network's price
+// to the other.
+test("getTokenPrices keys its cache per chain, so the same address on two networks is priced independently", async () => {
+  const requests: string[] = [];
+  global.fetch = (async (url: string) => {
+    const keys = url.toString().split("/prices/current/")[1];
+    requests.push(keys);
+    const price = keys.startsWith("ethereum:") ? 9 : 4;
+    return { ok: true, json: async () => ({ coins: { [keys]: { price, decimals: 18, symbol: "SHARED" } } }) };
+  }) as unknown as typeof fetch;
+
+  const onBase = await getTokenPrices(["0xSHARED1"]); // default chain: "base"
+  const onEthereum = await getTokenPrices(["0xSHARED1"], "ethereum");
+
+  assert.deepEqual(onBase.get("0xshared1"), { price: 4, decimals: 18 });
+  assert.deepEqual(onEthereum.get("0xshared1"), { price: 9, decimals: 18 });
+  assert.deepEqual(requests, ["base:0xshared1", "ethereum:0xshared1"], "ethereum must be queried on its own, not served from base's cache entry");
+});
+
 test("getTokenPrices reuses a fresh cached price instead of refetching", async () => {
   let calls = 0;
   global.fetch = (async () => {
