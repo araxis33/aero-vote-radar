@@ -31,7 +31,7 @@ network. Add `--json` for machine-readable output.
 ## As an MCP server
 
 ```bash
-npx aero-vote-radar-mcp
+npx -y -p aero-vote-radar aero-vote-radar-mcp
 ```
 
 Tools: `list_pools`, `recommend_allocation`, `get_my_stakes`.

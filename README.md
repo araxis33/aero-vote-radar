@@ -24,7 +24,7 @@ sAERO earn the most per day, after your own stake dilutes the pool?**
 |---|---|
 | **Web page** | **[aero.deftools.xyz](https://aero.deftools.xyz)**: nothing to install. Type your sAERO or paste a wallet. |
 | **CLI** | `npx aero-vote-radar recommend --amount 25000`: the same figures in a terminal. |
-| **MCP server** | `npx aero-vote-radar-mcp`: three tools for Claude or any MCP agent. *"Where should my 25,000 sAERO go on Aero?"* |
+| **MCP server** | `npx -y -p aero-vote-radar aero-vote-radar-mcp`: three tools for Claude or any MCP agent. *"Where should my 25,000 sAERO go on Aero?"* |
 
 All three read the same hourly scan, so a pool ranks the same everywhere.
 No API keys, no wallet connection, no signatures: it reads, you allocate.
@@ -134,10 +134,10 @@ Enter it on https://app.aero.xyz/markets/allocate (Aero has no link that pre-fil
 ## As an MCP server
 
 ```bash
-npx aero-vote-radar-mcp        # from a clone: npx tsx src/mcp-server.ts
+npx -y -p aero-vote-radar aero-vote-radar-mcp  # from a clone: npx tsx src/mcp-server.ts
 ```
 
-In Claude Code: `claude mcp add aero-vote-radar -- npx -y aero-vote-radar-mcp`.
+In Claude Code: `claude mcp add aero-vote-radar -- npx -y -p aero-vote-radar aero-vote-radar-mcp`.
 An agent should read [`SKILL.md`](SKILL.md) first. Tools:
 
 - **`list_pools`**: pools ranked by what an amount of sAERO earns a day after
