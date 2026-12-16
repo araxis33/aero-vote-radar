@@ -280,6 +280,7 @@ test("poolToJson: shapes the pool for the CLI's --json and the MCP tools, trend 
     trend: "rising",
     trendChange: 55 / 40 - 1,
     steady: { held: 25, of: 30, avgPer10k: 5, minPer10k: 3 },
+    partial: false,
   });
 });
 
@@ -288,6 +289,18 @@ test("poolToJson: a missing kind is null rather than undefined; a pool without a
   const json = poolToJson(bare, 66, 10_000);
   assert.equal(json.kind, null);
   assert.equal(json.steady, null);
+});
+
+// v3.ts's v3GaugeYield sets this when some of a gauge's fees/incentives came in
+// a token DefiLlama has no price for yet, so its figures understate what it
+// actually pays — poolToJson must pass that through rather than drop it, and
+// as a real `false`/`true` rather than `undefined` so JSON.stringify doesn't
+// silently omit the key for the common (non-partial) case.
+test("poolToJson: passes partial through as a real boolean, true when set and false when unset", () => {
+  const partial = g("THIN", 190_000, 10, { partial: true });
+  assert.equal(poolToJson(partial, 66, 10_000).partial, true);
+  const whole = g("WHOLE", 190_000, 10);
+  assert.equal(poolToJson(whole, 66, 10_000).partial, false);
 });
 
 test("moveInCost: free on Base, one fee per network outside it however many of its pools are in the split", () => {

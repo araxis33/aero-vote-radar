@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { fmtNum, fmtUsd, parseAmountFlag, parseChainFlag, parsePositiveIntFlag, scanLine, walletToJson } from "../src/cli.js";
+import { displayName, fmtNum, fmtUsd, parseAmountFlag, parseChainFlag, parsePositiveIntFlag, scanLine, walletToJson } from "../src/cli.js";
 import type { V3ScanFile } from "../src/v3.js";
 
 test("parsePositiveIntFlag: fallback when absent, undefined for garbage or a dangling flag", () => {
@@ -59,6 +59,16 @@ test("fmtNum keeps whole numbers for 1 and above, and up to 4 decimal places bel
   assert.equal(fmtNum(0.3), "0.3");
   assert.equal(fmtNum(0.01234), "0.0123");
   assert.equal(fmtNum(0), "0");
+});
+
+// A pool whose figures understate what it actually pays (some fee/incentive
+// token has no live price yet, v3.ts's v3GaugeYield) must look different in
+// the table from one that doesn't, or the two read as the same number.
+test("displayName marks a partial pool with *, and leaves a whole one alone", () => {
+  const pool = { symbol0: "AERO", symbol1: "USDC", pool: "0xabc" as const };
+  assert.equal(displayName({ ...pool, partial: true }), "AERO/USDC*");
+  assert.equal(displayName({ ...pool, partial: false }), "AERO/USDC");
+  assert.equal(displayName(pool), "AERO/USDC");
 });
 
 test("scanLine flags a scan older than 3 h", () => {

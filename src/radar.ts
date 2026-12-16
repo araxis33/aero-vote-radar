@@ -177,6 +177,14 @@ export function poolToJson(g: V3ScanGauge, windowHours: number, amount: number) 
     trend: trend.label,
     trendChange: trend.change ?? null,
     steady: isSteady(g.steady) ? g.steady! : null,
+    // v3.ts's v3GaugeYield computes this (some fee or incentive token had no
+    // usable price, so it was counted as $0) but, until now, nothing past it read
+    // the field: a pool paying out in an unpriced token understated its own
+    // figures with no way for a caller to tell that apart from the pool
+    // genuinely paying less. Defaulted to `false` rather than left `undefined`
+    // so JSON.stringify (CLI --json, the MCP tools) always emits the key instead
+    // of silently dropping it for every pool that isn't partial.
+    partial: g.partial ?? false,
   };
 }
 

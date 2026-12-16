@@ -115,6 +115,11 @@ function poolRow(rank: string, name: string, kind: string, chain: string, cols: 
   return `${padCol(rank, 4)}${padCol(name, 22)}${padCol(kind, 6)}${padCol(chain, 16)}${cols.map((c) => c.padStart(12)).join("")}`;
 }
 
+/** `poolName`, marked with `*` when some of its fees/incentives are in a token with no live price (understating its figures). */
+export function displayName(g: Parameters<typeof poolName>[0] & { partial?: boolean }): string {
+  return `${poolName(g)}${g.partial ? "*" : ""}`;
+}
+
 async function cmdPools(args: string[]) {
   const amount = parseAmountFlag(args, DEFAULT_AMOUNT);
   const top = parsePositiveIntFlag(args, "top", DEFAULT_TOP);
@@ -135,23 +140,27 @@ async function cmdPools(args: string[]) {
 
   const title = steadyOnly ? "Steadiest pools" : "Pools";
   console.log(`\n${title} for ${fmtNum(amount)} sAERO${chain ? ` on ${chainName(chain)}` : ""}, per day after your stake dilutes the pool:\n`);
+  let anyPartial = false;
   if (ranked.length === 0) {
     console.log(steadyOnly ? "  No pool has paid steadily for 24 hourly samples yet." : "  No pool with at least 100,000 sAERO allocated is paying right now.");
   } else if (steadyOnly) {
     console.log(poolRow("#", "Pool", "Type", "Network", ["You/day", "Avg/10K", "Low/10K", "Held"]));
     ranked.forEach((r, i) => {
       const s = r.gauge.steady!;
-      console.log(poolRow(String(i + 1), poolName(r.gauge), r.gauge.kind ?? "?", chainName(chainOf(r.gauge)), [fmtUsd(r.mine), fmtUsd(s.avgPer10k), fmtUsd(s.minPer10k), `${s.held}/${s.of} h`]));
+      anyPartial ||= !!r.gauge.partial;
+      console.log(poolRow(String(i + 1), displayName(r.gauge), r.gauge.kind ?? "?", chainName(chainOf(r.gauge)), [fmtUsd(r.mine), fmtUsd(s.avgPer10k), fmtUsd(s.minPer10k), `${s.held}/${s.of} h`]));
     });
   } else {
     console.log(poolRow("#", "Pool", "Type", "Network", ["You/day", "Fees/day", "Incent/day", "sAERO", "Trend"]));
     ranked.forEach((r, i) => {
       const g = r.gauge;
+      anyPartial ||= !!g.partial;
       const t = trendOf(g, scan.windowHours);
       const trend = t.change === undefined || t.label === "steady" ? t.label : `${t.label === "rising" ? "+" : ""}${Math.round(t.change * 100)}%`;
-      console.log(poolRow(String(i + 1), poolName(g), g.kind ?? "?", chainName(chainOf(g)), [fmtUsd(r.mine), fmtUsd(g.feesUsdPerDay), fmtUsd(g.incentivesUsdPerDay), fmtNum(g.weight), trend]));
+      console.log(poolRow(String(i + 1), displayName(g), g.kind ?? "?", chainName(chainOf(g)), [fmtUsd(r.mine), fmtUsd(g.feesUsdPerDay), fmtUsd(g.incentivesUsdPerDay), fmtNum(g.weight), trend]));
     });
   }
+  if (anyPartial) console.log("\n* some of a starred pool's fees or incentives came in a token with no live price yet, so its figures understate what it actually pays.");
   console.log(`\n${scanLine(scan)}\n`);
 }
 
@@ -220,8 +229,9 @@ async function cmdRecommend(args: string[]) {
   }
   console.log(poolRow("%", "Pool", "Type", "Network", ["sAERO", "You/day"]));
   for (const s of split) {
-    console.log(poolRow(`${Math.round(s.share * 100)}`, poolName(s.gauge), s.gauge.kind ?? "?", chainName(chainOf(s.gauge)), [fmtNum(s.amount), fmtUsd(s.perDay)]));
+    console.log(poolRow(`${Math.round(s.share * 100)}`, displayName(s.gauge), s.gauge.kind ?? "?", chainName(chainOf(s.gauge)), [fmtNum(s.amount), fmtUsd(s.perDay)]));
   }
+  if (split.some((s) => s.gauge.partial)) console.log("\n* some of a starred pool's fees or incentives came in a token with no live price yet, so its figures understate what it actually pays.");
   console.log(`\nAbout ${fmtUsd(pays)} a day in total, at today's rates.`);
   if (moveIn && moveIn.usd > 0 && pays > 0) {
     const left = pays * (ALLOCATION_HOLD_HOURS / 24) - moveIn.usd;

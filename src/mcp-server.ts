@@ -77,7 +77,7 @@ export const chainSchema = z
   .describe("Only pools on this network. Omit for all networks.");
 
 const SCAN_NOTE =
-  "Figures are per day at the rates of the latest hourly scan: fees swept to allocators over the scan window plus incentives streaming now, split by the pool's allocated sAERO after the user's own stake joins it. They move hour to hour; they are not a promise.";
+  "Figures are per day at the rates of the latest hourly scan: fees swept to allocators over the scan window plus incentives streaming now, split by the pool's allocated sAERO after the user's own stake joins it. They move hour to hour; they are not a promise. A pool with partial: true earns some of its fees or incentives in a token with no live price yet, so its figures understate what it actually pays.";
 
 server.registerTool(
   "list_pools",
