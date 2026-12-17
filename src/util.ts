@@ -70,8 +70,8 @@ export function formatError(err: unknown): string {
 }
 
 /**
- * Strips ASCII control characters (0x00–0x1F, 0x7F) from a token's on-chain
- * `symbol()` return value.
+ * Strips ASCII control characters (0x00–0x1F, 0x7F) and Unicode bidirectional
+ * control characters from a token's on-chain `symbol()` return value.
  *
  * `symbol()` is a free-form string on a permissionless ERC-20 contract — anyone
  * can deploy a token whose symbol is itself raw control bytes, an ANSI/terminal
@@ -83,9 +83,20 @@ export function formatError(err: unknown): string {
  * already escape control characters via `JSON.stringify`, but sanitizing once
  * where the symbol is first read (src/v3.ts's `readPoolMeta`) covers every
  * consumer, the plain-text tables included.
+ *
+ * The bidi overrides/embeddings (U+202A–U+202E) and isolates (U+2066–U+2069),
+ * plus the lone LRM/RLM marks (U+200E/U+200F), are not ASCII control bytes, so
+ * the check above misses them — but a terminal (and a browser rendering the
+ * same symbol on the web page) still honours them as display-order controls,
+ * the same "Trojan Source"-style trick (CVE-2021-42574) applied to a token
+ * symbol instead of source code: a malicious token can make its own ticker
+ * read as a trusted one in the table without changing a single visible
+ * character, which `JSON.stringify` escaping `--json`/the MCP server already
+ * relies on for the control bytes above does nothing to stop either, since
+ * they're valid, printable Unicode.
  */
 export function sanitizeSymbol(raw: string): string {
-  return raw.replace(/[\x00-\x1f\x7f]/g, "");
+  return raw.replace(/[\x00-\x1f\x7f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "");
 }
 
 /**

@@ -136,3 +136,15 @@ test("sanitizeSymbol strips other C0 control characters and the DEL byte, leavin
   assert.equal(sanitizeSymbol("USD\x07C\x7f"), "USDC");
   assert.equal(sanitizeSymbol("vAMM-VIRTUAL/cbBTC"), "vAMM-VIRTUAL/cbBTC");
 });
+
+test("sanitizeSymbol strips Unicode bidi override/embedding/isolate characters a malicious token could use to visually reorder its symbol", () => {
+  // U+202E (RLO) flips the display order of what follows it — a terminal or
+  // browser renders "USD\u202ECBT" as "USDTBC", a Trojan-Source-style trick
+  // (CVE-2021-42574) applied to a token's symbol() instead of source code.
+  // None of these are ASCII control bytes, and JSON.stringify leaves them
+  // untouched since they're valid, printable Unicode.
+  assert.equal(sanitizeSymbol("USD\u202eCBT"), "USDCBT");
+  assert.equal(sanitizeSymbol("\u202a\u202b\u202c\u202d\u202eFAKE"), "FAKE");
+  assert.equal(sanitizeSymbol("\u2066\u2067\u2068\u2069FAKE"), "FAKE");
+  assert.equal(sanitizeSymbol("USD\u200eC\u200f"), "USDC");
+});
