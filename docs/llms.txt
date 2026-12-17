@@ -2,21 +2,21 @@
 
 > Where sAERO earns the most on Aero (formerly Aerodrome), across its networks. Enter how much sAERO you hold and see what every pool pays you per day after your own stake dilutes it, plus the 47 h timer of your stakes on each network. Free, open source (MIT), read-only: no wallet connection, no signatures.
 
-Scanned from Aero's contracts on 7 networks: 2026-12-17T09:47:22.309Z. The scan re-runs every hour.
-Fees are what each pool swept to its allocators over the last 96 h; incentives are what projects stream right now. 1,057,742,970 sAERO is allocated across 666 pools.
+Scanned from Aero's contracts on 7 networks: 2026-12-17T10:47:18.983Z. The scan re-runs every hour.
+Fees are what each pool swept to its allocators over the last 96 h; incentives are what projects stream right now. 1,057,578,711 sAERO is allocated across 666 pools.
 
 ## Best pools for 10,000 sAERO right now
 
-- AI/PONS (CL, Robinhood Chain): about $4.56 a day for 10,000 sAERO — fees $270.31/day, incentives $0.00/day, 582,332 sAERO in the pool
-- PAXG/WETH (CL, Ethereum): about $4.32 a day for 10,000 sAERO — fees $180.88/day, incentives $0.00/day, 408,535 sAERO in the pool
-- AMC/USDG (CL, Robinhood Chain): about $4.22 a day for 10,000 sAERO — fees $114.33/day, incentives $0.00/day, 261,212 sAERO in the pool
-- AI/USDG (CL, Robinhood Chain): about $4.21 a day for 10,000 sAERO — fees $1,264/day, incentives $0.00/day, 2,995,131 sAERO in the pool
-- ENA/WETH (CL, Ethereum): about $3.81 a day for 10,000 sAERO — fees $642.16/day, incentives $0.00/day, 1,676,449 sAERO in the pool
-- CLANKER/WETH (CL, Base): about $3.74 a day for 10,000 sAERO — fees $88.85/day, incentives $0.00/day, 227,849 sAERO in the pool
-- LFI/USDC (CL, Base): about $3.72 a day for 10,000 sAERO — fees $116.95/day, incentives $0.00/day, 303,948 sAERO in the pool
-- PORTAL/USDC (CL, Base): about $3.69 a day for 10,000 sAERO — fees $216.48/day, incentives $0.00/day, 576,946 sAERO in the pool
-- WETH/OP (CL, OP Mainnet): about $3.61 a day for 10,000 sAERO — fees $226.46/day, incentives $0.00/day, 616,782 sAERO in the pool
-- ALIGN/USDC (CL, Base): about $3.61 a day for 10,000 sAERO — fees $230.93/day, incentives $0.00/day, 629,202 sAERO in the pool
+- AI/PONS (CL, Robinhood Chain): about $4.58 a day for 10,000 sAERO — fees $271.51/day, incentives $0.00/day, 582,331 sAERO in the pool
+- PAXG/WETH (CL, Ethereum): about $4.34 a day for 10,000 sAERO — fees $181.72/day, incentives $0.00/day, 408,535 sAERO in the pool
+- AI/USDG (CL, Robinhood Chain): about $4.23 a day for 10,000 sAERO — fees $1,272/day, incentives $0.00/day, 2,995,131 sAERO in the pool
+- ENA/WETH (CL, Ethereum): about $3.88 a day for 10,000 sAERO — fees $654.56/day, incentives $0.00/day, 1,676,449 sAERO in the pool
+- LFI/USDC (CL, Base): about $3.87 a day for 10,000 sAERO — fees $121.59/day, incentives $0.00/day, 303,947 sAERO in the pool
+- CLANKER/WETH (CL, Base): about $3.63 a day for 10,000 sAERO — fees $86.39/day, incentives $0.00/day, 227,848 sAERO in the pool
+- WETH/OP (CL, OP Mainnet): about $3.62 a day for 10,000 sAERO — fees $226.87/day, incentives $0.00/day, 616,781 sAERO in the pool
+- AMC/USDG (CL, Robinhood Chain): about $3.51 a day for 10,000 sAERO — fees $95.18/day, incentives $0.00/day, 261,212 sAERO in the pool
+- PEPE/WETH (CL, Ethereum): about $3.48 a day for 10,000 sAERO — fees $151.31/day, incentives $0.00/day, 424,769 sAERO in the pool
+- USDG/CRCL (CL, Robinhood Chain): about $3.47 a day for 10,000 sAERO — fees $1,172/day, incentives $0.00/day, 3,367,775 sAERO in the pool
 
 Pools with at least 100,000 sAERO. A larger amount dilutes each pool more and is better split across a few; the page splits any amount.
 
@@ -24,11 +24,11 @@ Pools with at least 100,000 sAERO. A larger amount dilutes each pool more and is
 
 Pools that paid at least half their own average in 75% of the hourly scans or more, best current pay first (the same pay as the list above: fees over the scan window plus incentives now, for 10,000 sAERO):
 
-- AI/PONS (CL, Robinhood Chain): $4.56 a day now, average $3.01, lowest hour $0.53, held up 136 of 166 hours
-- CLANKER/WETH (CL, Base): $3.74 a day now, average $2.92, lowest hour $0.98, held up 67 of 80 hours
-- PORTAL/USDC (CL, Base): $3.69 a day now, average $2.47, lowest hour $0.61, held up 141 of 167 hours
-- WETH/OP (CL, OP Mainnet): $3.61 a day now, average $3.61, lowest hour $0.78, held up 153 of 168 hours
-- msETH/msUSD (CL, OP Mainnet): $3.39 a day now, average $3.50, lowest hour $0.00, held up 102 of 134 hours
+- AI/PONS (CL, Robinhood Chain): $4.58 a day now, average $3.02, lowest hour $0.53, held up 136 of 167 hours
+- CLANKER/WETH (CL, Base): $3.63 a day now, average $2.90, lowest hour $0.98, held up 67 of 81 hours
+- WETH/OP (CL, OP Mainnet): $3.62 a day now, average $3.61, lowest hour $0.78, held up 154 of 169 hours
+- msETH/msUSD (CL, OP Mainnet): $3.41 a day now, average $3.51, lowest hour $0.00, held up 103 of 135 hours
+- USDC/alUSD (sAMM, OP Mainnet): $3.38 a day now, average $2.57, lowest hour $1.96, held up 169 of 169 hours
 
 ## How allocation works on Aero
 
