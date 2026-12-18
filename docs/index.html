@@ -401,6 +401,7 @@
     <thead><tr><th>Pool</th><th class="num">Put here</th><th class="num">You'd earn / day</th><th class="num">Cost to move in</th><th class="num">Trading fees / day</th><th class="num">Project bonus / day</th><th class="num">Already in pool</th><th class="num">Trend</th></tr></thead>
     <tbody id="arBody"></tbody>
   </table></div>
+  <p class="hint" id="arPartialNote" hidden>* some of a starred pool's fees or incentives came in a token with no live price yet, so its figures understate what it actually pays.</p>
   <div class="ar-split">
     <a class="primary" href="https://app.aero.xyz/markets/allocate" target="_blank" rel="noreferrer">Allocate on Aero</a>
     <button id="arCopy" type="button">Copy percentages</button>
@@ -414,6 +415,7 @@
     <thead><tr><th>Pool</th><th class="num">Per day for you</th><th class="num">Fees / day</th><th class="num">Incentives / day</th><th class="num">7-day average / day (10K)</th><th class="num">Lowest hour (10K)</th><th class="num">Held up</th></tr></thead>
     <tbody id="arSteadyBody"></tbody>
   </table></div>
+  <p class="hint" id="arSteadyPartialNote" hidden>* some of a starred pool's fees or incentives came in a token with no live price yet, so its figures understate what it actually pays.</p>
 
   <div id="arTopWrap" hidden>
   <h2>What the top allocators hold now</h2>
@@ -731,7 +733,11 @@ function arNameCell(g) {
   const chip = document.createElement("span");
   chip.className = "ar-chip";
   chip.textContent = AR_CHAIN_NAMES[arChainOf(g)] || arChainOf(g);
-  name.append(badge, document.createTextNode(arName(g)), chip);
+  // `*` for a pool earning some of its fees/incentives in a token with no live
+  // price yet (g.partial, src/v3.ts): its figures understate what it actually
+  // pays, the same flag the CLI's displayName already marks and explains, left
+  // unsurfaced here until now.
+  name.append(badge, document.createTextNode(arName(g) + (g.partial ? "*" : "")), chip);
   return name;
 }
 
@@ -752,6 +758,7 @@ function arRenderSteady(amount) {
   body.innerHTML = "";
   arEl("arSteadyWrap").hidden = steady.length === 0;
   arEl("arSteadyWait").hidden = steady.length > 0;
+  arEl("arSteadyPartialNote").hidden = !steady.some((g) => g.partial);
   for (const g of steady) {
     const tr = document.createElement("tr");
     tr.append(arNameCell(g));
@@ -1006,6 +1013,7 @@ function arRender() {
     tr.querySelectorAll("td").forEach((td, i) => { td.dataset.label = AR_HEADS[i] || ""; });
     body.append(tr);
   }
+  arEl("arPartialNote").hidden = !rows.some((g) => g.partial);
   arRenderSteady(amount);
   arRenderTop(amount);
 
