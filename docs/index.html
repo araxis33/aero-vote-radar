@@ -573,7 +573,8 @@ const AR_MAX_STAKES = 20;
 // then balanceOfNFT), so reading all AR_MAX_STAKES one after another could mean up to 40
 // sequential round trips before a wallet with many stakes even gets to its per-network
 // reads (which already run in parallel, below) — the same gap src/stakes.ts's
-// STAKE_READ_CONCURRENCY closes for the CLI/MCP server, left open here.
+// STAKE_READ_CONCURRENCY closes for the CLI/MCP server. arReadWallet (below) bounds it
+// here too, with arMapConcurrent standing in for that module's mapWithConcurrency.
 const AR_STAKE_READ_CONCURRENCY = 5;
 
 // Runs `fn` over `items` with at most `limit` in flight at once, preserving order —
