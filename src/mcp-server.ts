@@ -61,6 +61,23 @@ const server = new McpServer({
 });
 
 /**
+ * Wraps `schema` so an explicit JSON `null` is treated the same as the field
+ * being absent, instead of a value of the wrong type.
+ *
+ * Every parameter below is documented as "omit this for <default>", and
+ * that's what most clients do — but some build a fixed-shape arguments
+ * object and send `null` for a field they chose not to set, since a JSON
+ * object literal has no other way to say "this key has no value". `.optional()`
+ * only special-cases `undefined`, and `.default()` only substitutes for
+ * `undefined`, so `null` fell through to the wrapped schema as-is and was
+ * rejected as a type mismatch — for `chainSchema` specifically, with a
+ * message that lists the valid networks and never mentions `null`, leaving a
+ * client no way to tell that omitting the field (or passing `undefined`,
+ * which most JSON encoders can't even produce) was all that was needed.
+ */
+export const nullable = <S extends z.ZodTypeAny>(schema: S) => z.preprocess((v) => (v === null ? undefined : v), schema);
+
+/**
  * `chain`'s raw value, normalized the same way src/cli.ts's `--chain` is
  * (normalizeChainKey, src/radar.ts): trimmed and lowercased before the enum
  * check. An MCP client can send "Base" or a value with incidental whitespace
@@ -71,10 +88,9 @@ const server = new McpServer({
  * through unchanged so the enum reports it as invalid, rather than `undefined`
  * being mistaken for "no chain given, every network".
  */
-export const chainSchema = z
-  .preprocess((v) => (typeof v === "string" ? normalizeChainKey(v) ?? v : v), z.enum(Object.keys(CHAIN_NAMES) as [string, ...string[]]))
-  .optional()
-  .describe("Only pools on this network. Omit for all networks.");
+export const chainSchema = nullable(
+  z.preprocess((v) => (typeof v === "string" ? normalizeChainKey(v) ?? v : v), z.enum(Object.keys(CHAIN_NAMES) as [string, ...string[]]).optional()),
+).describe("Only pools on this network. Omit for all networks.");
 
 const SCAN_NOTE =
   "Figures are per day at the rates of the latest hourly scan: fees swept to allocators over the scan window plus incentives streaming now, split by the pool's allocated sAERO after the user's own stake joins it. They move hour to hour; they are not a promise. A pool with partial: true earns some of its fees or incentives in a token with no live price yet, so its figures understate what it actually pays.";
@@ -86,10 +102,10 @@ server.registerTool(
     description:
       "Ranks Aero (formerly Aerodrome) pools on all 7 of its networks by what a given amount of sAERO would earn a day after its own stake dilutes the pool. Reads the hourly scan of Aero's contracts behind aero.deftools.xyz. Pools with under 100,000 sAERO allocated are left out: one stake would move their rate. `steadyOnly` keeps only pools that kept paying hour after hour (at least 75% of 24+ hourly samples at half their own average or more).",
     inputSchema: {
-      amount: z.number().positive().default(10_000).describe("sAERO to rank for. Default 10,000."),
+      amount: nullable(z.number().positive().default(10_000)).describe("sAERO to rank for. Default 10,000."),
       chain: chainSchema,
-      top: z.number().int().positive().max(100).default(15).describe("How many pools to return."),
-      steadyOnly: z.boolean().default(false).describe("Only pools that paid steadily over the hourly history."),
+      top: nullable(z.number().int().positive().max(100).default(15)).describe("How many pools to return."),
+      steadyOnly: nullable(z.boolean().default(false)).describe("Only pools that paid steadily over the hourly history."),
     },
   },
   withErrorHandling(async ({ amount, chain, top, steadyOnly }) => {
@@ -113,8 +129,8 @@ server.registerTool(
     description:
       "Picks up to 3 Aero pools that kept paying hour after hour and splits sAERO evenly among them. If none qualifies, it suggests the best split after dilution. Pass `amount`, or `address` to read the wallet's sAERO on-chain — then the answer also has what its current split pays and its 47 h timer on each network (a stake can move only 47 h after its last allocation there). Output only: this tool holds no keys and sends nothing. The user enters the split themselves on Aero's Allocate page; Aero has no link that pre-fills it.",
     inputSchema: {
-      amount: z.number().positive().optional().describe("sAERO to allocate. Pass this or address."),
-      address: z.string().optional().describe("A Base wallet whose sAERO stakes to read. Pass this or amount."),
+      amount: nullable(z.number().positive().optional()).describe("sAERO to allocate. Pass this or address."),
+      address: nullable(z.string().optional()).describe("A Base wallet whose sAERO stakes to read. Pass this or amount."),
       chain: chainSchema,
     },
   },
