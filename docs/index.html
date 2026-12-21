@@ -652,8 +652,16 @@ const arSteadySplit = (amount) => {
     }
   }
   if (!picked.length) {
-    // No steady pool pays back its fee: the plain best split, over pools that do on their own.
-    let pools = arPools(amount).filter((x) => { const c = arMoveCost(arChainOf(x.g)); return c !== null && x.mine * AR_HOLD_DAYS > c; }).map((x) => x.g);
+    // No steady pool pays back its fee: the plain best split, over pools whose network has a
+    // fee figure at all (an unknown fee is left out, not assumed free — same as arMoveCost's own
+    // null). Profitability itself is left entirely to the loop below: filtering here by whether a
+    // pool earns back its fee alone (at the full amount) used to exclude a network outright
+    // whenever every one of its pools failed that solo test, even though splitting the amount
+    // across two or more of that network's pools can out-earn any single one of them alone — the
+    // same concavity splitAllocation's own greedy 5% steps relies on. That solo pre-filter could
+    // reject a network the loop below would otherwise have kept, since the loop checks what the
+    // split actually earns per network, combined across every pool of its that the split uses.
+    let pools = arPools(amount).filter((x) => arMoveCost(arChainOf(x.g)) !== null).map((x) => x.g);
     let split = arSplit(pools, amount);
     // Checked again on the shares the split actually gives: drop a network whose pools
     // together don't pay its fee back, and split again without it.
