@@ -694,7 +694,20 @@ function arRenderChains() {
     box.append(b);
   }
 }
-const arName = (g) => (g.symbol0 ? g.symbol0 + "/" + g.symbol1 : g.pool.slice(0, 6) + "…" + g.pool.slice(-4));
+const arShortPool = (g) => g.pool.slice(0, 6) + "…" + g.pool.slice(-4);
+const arSamePair = (g) => arData.gauges.filter((p) =>
+  p.weight >= AR_MIN_WEIGHT && arChainOf(p) === arChainOf(g) &&
+  p.gauge.toLowerCase() !== g.gauge.toLowerCase() &&
+  ((p.symbol0 === g.symbol0 && p.symbol1 === g.symbol1) ||
+   (p.symbol0 === g.symbol1 && p.symbol1 === g.symbol0)));
+const arName = (g, inCell = false) => {
+  if (!g.symbol0 || !g.symbol1) return arShortPool(g);
+  const name = g.symbol0 + "/" + g.symbol1;
+  const same = arSamePair(g);
+  if (!same.length) return name;
+  return name + (inCell ? "" : " (" + (g.kind || "?") + ")") +
+    (same.some((p) => p.kind === g.kind) ? " " + arShortPool(g) : "");
+};
 
 // Greedy in 5% steps: each step goes where it adds the most after dilution,
 // then the split is redone over the top AR_MAX_POOLS so it stays short enough to enter by hand.
@@ -738,7 +751,7 @@ function arNameCell(g) {
   const name = document.createElement("td");
   const badge = document.createElement("span");
   badge.className = "badge " + (g.kind && g.kind.startsWith("CL") ? "c" : g.kind === "sAMM" ? "s" : "v");
-  badge.textContent = g.kind ? g.kind.replace(/^CL\d+$/, "CL") : "?";
+  badge.textContent = g.kind ? (g.symbol0 && g.symbol1 && arSamePair(g).length ? g.kind : g.kind.replace(/^CL\d+$/, "CL")) : "?";
   const chip = document.createElement("span");
   chip.className = "ar-chip";
   chip.textContent = AR_CHAIN_NAMES[arChainOf(g)] || arChainOf(g);
@@ -746,7 +759,7 @@ function arNameCell(g) {
   // price yet (g.partial, src/v3.ts): its figures understate what it actually
   // pays, the same flag the CLI's displayName already marks and explains, left
   // unsurfaced here until now.
-  name.append(badge, document.createTextNode(arName(g) + (g.partial ? "*" : "")), chip);
+  name.append(badge, document.createTextNode(arName(g, true) + (g.partial ? "*" : "")), chip);
   return name;
 }
 
@@ -883,11 +896,13 @@ function arRenderRecord(h) {
   body.innerHTML = "";
   const heads = [...document.querySelectorAll("#arRecord thead th")].map((th) => th.textContent);
   let rebuilt = false, rows = 0, sumGot = 0, sumTyp = 0, wins = 0, first = null;
+  let previous = null, omitted = 0;
+  const windows = [];
   const done = Math.floor((at[at.length - 1] - AR_RECORD_FROM) / (47 * H));
-  for (let n = 1; n <= done; n++) {
-    const t0 = AR_RECORD_FROM + 47 * (done - n) * H;
+  for (let n = 0; n < done; n++) {
+    const t0 = AR_RECORD_FROM + 47 * n * H;
     const i0 = near(t0), i24 = near(t0 + 24 * H), i47 = near(t0 + 47 * H);
-    if (i0 === null || i24 === null || i47 === null) continue;
+    if (i0 === null) continue;
     let pick = h.picks && h.picks[i0];
     if (!pick) {
       const back = [0, 1, 2, 3].map((d) => near(t0 - 24 * d * H)).filter((i) => i !== null);
@@ -897,35 +912,56 @@ function arRenderRecord(h) {
         if (!pick || avg > pick.per10k) pick = { pool: k, per10k: avg, rebuilt: true };
       }
     }
-    rebuilt = rebuilt || !!(pick && pick.rebuilt);
-    const got = pick && paid(pick.pool, i24, i47);
-    if (got == null) continue;
+    if (!pick) continue;
+    const chain = pick.pool.split(":")[0];
+    const fee = chain === "base" || pick.pool === previous ? 0 : arMoveCost(chain);
+    if (i24 === null || i47 === null) {
+      if (windows.length) previous = pick.pool;
+      continue;
+    }
+    const gross = paid(pick.pool, i24, i47);
+    if (gross == null) {
+      if (windows.length) previous = pick.pool;
+      continue;
+    }
+    previous = pick.pool;
     const all = Object.keys(h.pools).filter((k) => h.pools[k][i0] != null).map((k) => paid(k, i24, i47)).filter((x) => x != null).sort((a, b) => a - b);
     const typical = all[Math.floor(all.length / 2)];
+    const got = Number.isFinite(fee) ? gross - fee : null;
+    if (got === null) omitted++;
+    rebuilt = rebuilt || !!pick.rebuilt;
+    windows.push({ i0, pick, got, typical });
+  }
+  for (const { i0, pick, got, typical } of windows.reverse()) {
     const tr = document.createElement("tr");
     const when = new Date(at[i0]).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) + " UTC" + (pick.rebuilt ? " *" : "");
     const cell = (text, cls) => { const td = document.createElement("td"); td.className = cls || ""; td.textContent = text; tr.append(td); };
     cell(when);
     cell(names.get(pick.pool) || pick.pool.split(":")[1].slice(0, 8) + "…");
     cell(usd(pick.per10k * 47 / 24), "num");
-    cell(usd(got), "num " + (got > typical ? "c-good" : "c-bad"));
+    cell(got === null ? "—" : usd(got), got === null ? "num" : "num " + (got > typical ? "c-good" : "c-bad"));
     cell(usd(typical), "num");
     tr.querySelectorAll("td").forEach((td, i) => { td.dataset.label = heads[i]; });
     if (rows >= 3) tr.className = "ar-old";
     body.append(tr);
     rows++;
-    sumGot += got; sumTyp += typical; if (got > typical) wins++;
-    first = at[i0];
+    if (got !== null) {
+      sumGot += got; sumTyp += typical; if (got > typical) wins++;
+      first = at[i0];
+    }
   }
   arEl("arRecord").hidden = rows === 0;
   const sum = arEl("arRecordSum");
   sum.innerHTML = "";
-  if (rows) {
+  const counted = rows - omitted;
+  if (counted) {
     const b = (t, cls) => { const e = document.createElement("b"); e.textContent = t; if (cls) e.className = cls; return e; };
     const since = new Date(first).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
-    sum.append("Following the radar's pick every window since " + since + ": ", b(usd(sumGot), sumGot > sumTyp ? "c-good" : "c-bad"),
-      " on 10,000 sAERO. A typical pool paid ", b(usd(sumTyp)), " over the same " + rows + (rows === 1 ? " window" : " windows") +
-      ". The pick beat it in " + wins + " of " + rows + ".");
+    sum.append("Following the radar's pick since " + since + ": ", b(usd(sumGot), sumGot > sumTyp ? "c-good" : "c-bad"),
+      " after estimated move-in fees on 10,000 sAERO. A typical pool paid ", b(usd(sumTyp)), " before fees over the same " + counted + (counted === 1 ? " window" : " windows") +
+      ". The pick beat it in " + wins + " of " + counted + ".");
+  } else if (rows) {
+    sum.textContent = "No net total available because move-in fees are unknown for all windows.";
   }
   const more = arEl("arRecordMore"), rec = arEl("arRecord");
   more.hidden = rows <= 3;
@@ -933,6 +969,10 @@ function arRenderRecord(h) {
   more.onclick = () => { rec.classList.toggle("ar-all"); label(); };
   label();
   arEl("arRecordNote").textContent = "On 10,000 sAERO, over the 47 h a stake stays put. \"It showed\" is the radar's figure at that moment: pools cool once others pile in, so read it as a ceiling, not a promise." +
+    " \"It paid\" and the radar total subtract the estimated move-in fee when the pick changes to a pool outside Base, including the first window. Staying in the same pool costs nothing." +
+    " Fees use today's 24 h medians, not historical fees. The typical pool is shown before fees." +
+    " This record follows one pool per window, the radar's first pick, not the split of up to three pools suggested above." +
+    (omitted ? " Unknown move-in fees excluded " + omitted + (omitted === 1 ? " window" : " windows") + " from both totals and the win count." : "") +
     (rebuilt ? " * Rebuilt from the hourly history; newer rows use the pick the radar saved at the time." : "");
 }
 
@@ -969,11 +1009,13 @@ function arRender() {
     const b = (t) => { const e = document.createElement("b"); e.textContent = t; return e; };
     const where = document.createElement("div");
     where.append(steadySplit ? "Steady pick: put " : "Put ");
+    const nets = [...new Set(split.map((s) => arChainOf(s.g)))];
     split.forEach((s, i) => {
-      where.append(i ? (i === split.length - 1 ? " and " : ", ") : "", b(Math.round(s.share * 100) + "%"), " in " + arName(s.g));
+      const c = arChainOf(s.g);
+      where.append(i ? (i === split.length - 1 ? " and " : ", ") : "", b(Math.round(s.share * 100) + "%"), " in " + arName(s.g) +
+        (nets.length > 1 ? " on " + (AR_CHAIN_NAMES[c] || c) : ""));
     });
-    const nets = [...new Set(split.map((s) => AR_CHAIN_NAMES[arChainOf(s.g)] || arChainOf(s.g)))];
-    where.append(" on " + nets.join(" and "));
+    if (nets.length === 1) where.append(" on " + (AR_CHAIN_NAMES[nets[0]] || nets[0]));
     const pays = document.createElement("div");
     pays.className = "ar-hero-pay";
     const paysB = b("");
@@ -1308,7 +1350,7 @@ setInterval(arApTick, 1000);
 setInterval(() => arReadAutopilot().catch(() => {}), 5 * 60 * 1000);
 arEl("arCopy").addEventListener("click", () => {
   const amount = Math.max(0, parseFloat(arEl("arAmount").value) || 0);
-  const text = arSteadySplit(amount).split.map((s) => arName(s.g) + " (" + (s.g.kind || "?") + ", " + (AR_CHAIN_NAMES[arChainOf(s.g)] || arChainOf(s.g)) + ") " + Math.round(s.share * 100) + "%").join("\n");
+  const text = arSteadySplit(amount).split.map((s) => arName(s.g, true) + " (" + (s.g.kind || "?") + ", " + (AR_CHAIN_NAMES[arChainOf(s.g)] || arChainOf(s.g)) + ") " + Math.round(s.share * 100) + "%").join("\n");
   navigator.clipboard.writeText(text).then(() => { arEl("arCopy").textContent = "Copied"; setTimeout(() => (arEl("arCopy").textContent = "Copy percentages"), 1500); });
 });
 
