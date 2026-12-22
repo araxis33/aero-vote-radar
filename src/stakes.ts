@@ -28,6 +28,15 @@ export const RPC_TIMEOUT_MS = 8000;
  * all MAX_STAKES one at a time could mean up to 40 sequential RPC calls before a wallet with many
  * stakes gets to its per-network reads (which already run in parallel, below). */
 export const STAKE_READ_CONCURRENCY = 5;
+/**
+ * Extra passes over the whole URL list once every one of them has failed once.
+ * robinhood and arc (CHAIN_RPCS, below) have only one public endpoint each, so a
+ * single transient failure there (a dropped connection, a brief rate limit) had
+ * no fallback URL to try and failed that network outright — unlike src/chain.ts's
+ * Base client, which already retries (retryCount: 6) for exactly this reason.
+ */
+export const RPC_RETRY_COUNT = 2;
+export const RPC_RETRY_DELAY_MS = 400;
 
 /** Tried in order; the first that answers wins. BASE_RPC_URL, when set, goes first. */
 export const CHAIN_RPCS: Record<string, string[]> = {
@@ -46,21 +55,24 @@ const big = (hex: string) => BigInt(hex === "0x" ? 0 : hex);
 
 async function ethCall(chain: string, to: string, data: string): Promise<string> {
   let lastErr: unknown;
-  for (const url of CHAIN_RPCS[chain]) {
-    try {
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to, data }, "latest"] }),
-        signal: AbortSignal.timeout(RPC_TIMEOUT_MS),
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = (await res.json()) as { result?: string; error?: { message?: string } };
-      if (json.error) throw new Error(json.error.message || "rpc error");
-      return json.result ?? "0x";
-    } catch (err) {
-      lastErr = err;
+  for (let attempt = 0; attempt <= RPC_RETRY_COUNT; attempt++) {
+    for (const url of CHAIN_RPCS[chain]) {
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to, data }, "latest"] }),
+          signal: AbortSignal.timeout(RPC_TIMEOUT_MS),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = (await res.json()) as { result?: string; error?: { message?: string } };
+        if (json.error) throw new Error(json.error.message || "rpc error");
+        return json.result ?? "0x";
+      } catch (err) {
+        lastErr = err;
+      }
     }
+    if (attempt < RPC_RETRY_COUNT) await new Promise((resolve) => setTimeout(resolve, RPC_RETRY_DELAY_MS));
   }
   throw lastErr ?? new Error(`no RPC answered on ${chain}`);
 }

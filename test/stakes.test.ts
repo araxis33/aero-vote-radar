@@ -192,6 +192,22 @@ test("readCooldown rejects with the JSON-RPC error's own message once every RPC 
   await assert.rejects(() => readCooldown("ethereum"), /rpc error/);
 });
 
+// "arc" and "robinhood" (CHAIN_RPCS) have only one configured URL each, so a
+// transient failure there has no other URL to fall back to within one pass —
+// unlike the two tests above, which recover by trying a second URL. ethCall
+// must instead retry the whole list again (RPC_RETRY_COUNT) before giving up.
+test("readCooldown retries a single-URL chain after a transient failure, rather than failing on the first", async () => {
+  let calls = 0;
+  global.fetch = (async () => {
+    calls++;
+    if (calls === 1) throw new Error("ECONNRESET");
+    return okResult(wn(172_800));
+  }) as unknown as typeof fetch;
+
+  assert.equal(await readCooldown("arc"), 172_800);
+  assert.equal(calls, 2, "a transient failure on a chain's only URL should be retried, not fatal");
+});
+
 test("readStakeOn decodes lastAllocated, derives readyAt from cooldown minus the reduction, and decodes each allocation", async () => {
   const gauge = "0x0000000000000000000000000000000000005678";
   global.fetch = (async (_url: string, init?: RequestInit) => {
