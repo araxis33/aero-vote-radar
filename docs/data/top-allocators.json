@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-22T16:47:23.989Z",
+ "checkedAt": "2026-12-22T17:47:25.102Z",
  "source": "dromos.kitchen",
  "boardAsOf": "2026-12-22T15:41:25.292414Z",
  "positions": [
@@ -125,17 +125,17 @@
     {
      "chain": "base",
      "gauge": "0x8808acef598dd44905b5cc34f068804b2fa7660d",
-     "share": 0.3025
+     "share": 0.30249999999999994
     },
     {
      "chain": "base",
      "gauge": "0xa72e6401db1312e406e73fb6084a14c6005fc349",
-     "share": 0.23840000000000003
+     "share": 0.2384
     },
     {
      "chain": "base",
      "gauge": "0x47b47a61ed91bfbb998aafe0e4735b5b2736551c",
-     "share": 0.15880000000000002
+     "share": 0.1588
     },
     {
      "chain": "base",
@@ -145,7 +145,7 @@
     {
      "chain": "base",
      "gauge": "0x4f30e5938e40b48879ae507d813e0749c59be641",
-     "share": 0.07660000000000002
+     "share": 0.0766
     },
     {
      "chain": "base",
@@ -155,12 +155,12 @@
     {
      "chain": "arc",
      "gauge": "0xe8333b5407222a7b3a1255402b83f89fec8722f3",
-     "share": 0.030600000000000002
+     "share": 0.0306
     },
     {
      "chain": "base",
      "gauge": "0x0eeef484f6c0e9500b3f9c82f3c17a6cd7a0c448",
-     "share": 0.021500000000000002
+     "share": 0.0215
     }
    ]
   },
@@ -273,7 +273,7 @@
   {
    "chain": "base",
    "gauge": "0x8808acef598dd44905b5cc34f068804b2fa7660d",
-   "share": 0.03025
+   "share": 0.030249999999999992
   },
   {
    "chain": "base",
@@ -283,7 +283,7 @@
   {
    "chain": "base",
    "gauge": "0xa72e6401db1312e406e73fb6084a14c6005fc349",
-   "share": 0.023840000000000004
+   "share": 0.02384
   },
   {
    "chain": "base",
@@ -293,7 +293,7 @@
   {
    "chain": "base",
    "gauge": "0x47b47a61ed91bfbb998aafe0e4735b5b2736551c",
-   "share": 0.015880000000000002
+   "share": 0.01588
   },
   {
    "chain": "base",
@@ -308,7 +308,7 @@
   {
    "chain": "base",
    "gauge": "0x4f30e5938e40b48879ae507d813e0749c59be641",
-   "share": 0.007660000000000002
+   "share": 0.00766
   },
   {
    "chain": "base",
@@ -318,7 +318,7 @@
   {
    "chain": "arc",
    "gauge": "0xe8333b5407222a7b3a1255402b83f89fec8722f3",
-   "share": 0.0030600000000000002
+   "share": 0.00306
   },
   {
    "chain": "base",
