@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-23T06:47:22.638Z",
+ "checkedAt": "2026-12-23T07:47:25.645Z",
  "source": "dromos.kitchen",
  "boardAsOf": "2026-12-23T05:35:42.419534Z",
  "positions": [
@@ -160,11 +160,11 @@
    "earned7d": 58.23,
    "apr7d": 0.4118,
    "moves7d": 0,
-   "lastMoved": 1797435086,
+   "lastMoved": 1798010450,
    "split": [
     {
      "chain": "base",
-     "gauge": "0x232d0c6acdfe5c8c834bb51b70d579bef2541a54",
+     "gauge": "0xcba7452690663d6789c0115fe889c9da85bf8c56",
      "share": 1
     }
    ]
@@ -178,11 +178,11 @@
    "earned7d": 207.35,
    "apr7d": 0.4118,
    "moves7d": 0,
-   "lastMoved": 1797435828,
+   "lastMoved": 1798010814,
    "split": [
     {
      "chain": "base",
-     "gauge": "0x232d0c6acdfe5c8c834bb51b70d579bef2541a54",
+     "gauge": "0xcba7452690663d6789c0115fe889c9da85bf8c56",
      "share": 1
     }
    ]
@@ -196,11 +196,11 @@
    "earned7d": 225.14,
    "apr7d": 0.4118,
    "moves7d": 0,
-   "lastMoved": 1797435759,
+   "lastMoved": 1798010643,
    "split": [
     {
      "chain": "base",
-     "gauge": "0x232d0c6acdfe5c8c834bb51b70d579bef2541a54",
+     "gauge": "0xcba7452690663d6789c0115fe889c9da85bf8c56",
      "share": 1
     }
    ]
@@ -227,7 +227,7 @@
  "together": [
   {
    "chain": "base",
-   "gauge": "0x232d0c6acdfe5c8c834bb51b70d579bef2541a54",
+   "gauge": "0xcba7452690663d6789c0115fe889c9da85bf8c56",
    "share": 0.30000000000000004
   },
   {
