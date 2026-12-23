@@ -1,89 +1,17 @@
 {
- "checkedAt": "2026-12-23T04:47:24.993Z",
+ "checkedAt": "2026-12-23T05:47:37.534Z",
  "source": "dromos.kitchen",
- "boardAsOf": "2026-12-22T23:42:43.089945Z",
+ "boardAsOf": "2026-12-23T05:35:42.419534Z",
  "positions": [
   {
    "rank": 1,
-   "id": "29329",
-   "owner": "0x6c02b50e8044af30f136d5dd49c86baf927ca69e",
-   "contract": false,
-   "sAero": 24292,
-   "earned7d": 152.14,
-   "apr7d": 0.8793,
-   "moves7d": 1,
-   "lastMoved": 1797654763,
-   "split": [
-    {
-     "chain": "base",
-     "gauge": "0x230ec639ae09b4cdea38b5665910e3b10f1b8eb8",
-     "share": 1
-    }
-   ]
-  },
-  {
-   "rank": 2,
-   "id": "6371",
-   "owner": "0xe2262b6a9e049e1c9e7675b32090744e7dbd8fae",
-   "contract": false,
-   "sAero": 22351,
-   "earned7d": 122.09,
-   "apr7d": 0.7669,
-   "moves7d": 0,
-   "lastMoved": 1793006413,
-   "split": [
-    {
-     "chain": "base",
-     "gauge": "0xac73e33dae3f7a46f8435e7538dcc7136bf7b896",
-     "share": 1
-    }
-   ]
-  },
-  {
-   "rank": 3,
-   "id": "6389",
-   "owner": "0xe2262b6a9e049e1c9e7675b32090744e7dbd8fae",
-   "contract": false,
-   "sAero": 17948,
-   "earned7d": 98.04,
-   "apr7d": 0.7669,
-   "moves7d": 0,
-   "lastMoved": 1793006461,
-   "split": [
-    {
-     "chain": "base",
-     "gauge": "0xac73e33dae3f7a46f8435e7538dcc7136bf7b896",
-     "share": 1
-    }
-   ]
-  },
-  {
-   "rank": 4,
-   "id": "6378",
-   "owner": "0xe2262b6a9e049e1c9e7675b32090744e7dbd8fae",
-   "contract": false,
-   "sAero": 12764,
-   "earned7d": 69.73,
-   "apr7d": 0.7669,
-   "moves7d": 0,
-   "lastMoved": 1793006433,
-   "split": [
-    {
-     "chain": "base",
-     "gauge": "0xac73e33dae3f7a46f8435e7538dcc7136bf7b896",
-     "share": 1
-    }
-   ]
-  },
-  {
-   "rank": 5,
    "id": "3854",
    "owner": "0xfa103148ea6febe06f41aa49c55181c1da99a265",
    "contract": false,
    "sAero": 14946,
-   "earned7d": 56.53,
-   "apr7d": 0.605,
-   "moves7d": 4,
+   "earned7d": 45.28,
+   "apr7d": 0.5258,
+   "moves7d": 3,
    "lastMoved": 1797890651,
    "split": [
     {
@@ -94,84 +22,13 @@
    ]
   },
   {
-   "rank": 6,
-   "id": "24286",
-   "owner": "0x1519fd92cdd17dce9ff0dfc021f87460702526e4",
-   "contract": true,
-   "sAero": 10812,
-   "earned7d": 43.27,
-   "apr7d": 0.5618,
-   "moves7d": 2,
-   "lastMoved": 1797676897,
-   "split": [
-    {
-     "chain": "base",
-     "gauge": "0x4e054a8542d5b772ab1bda187f14208274c9867a",
-     "share": 1
-    }
-   ]
-  },
-  {
-   "rank": 7,
-   "id": "3136",
-   "owner": "0x41870186e8cf4c6d445492a9f7bb233a02a9b633",
-   "contract": false,
-   "sAero": 124102,
-   "earned7d": 453.58,
-   "apr7d": 0.5131,
-   "moves7d": 2,
-   "lastMoved": 1797504470,
-   "split": [
-    {
-     "chain": "base",
-     "gauge": "0x8808acef598dd44905b5cc34f068804b2fa7660d",
-     "share": 0.3025
-    },
-    {
-     "chain": "base",
-     "gauge": "0xa72e6401db1312e406e73fb6084a14c6005fc349",
-     "share": 0.23840000000000003
-    },
-    {
-     "chain": "base",
-     "gauge": "0x47b47a61ed91bfbb998aafe0e4735b5b2736551c",
-     "share": 0.15880000000000002
-    },
-    {
-     "chain": "base",
-     "gauge": "0x2cd47ba367766a8a5ab641825fbf4a3a29e92ec9",
-     "share": 0.1298
-    },
-    {
-     "chain": "base",
-     "gauge": "0x4f30e5938e40b48879ae507d813e0749c59be641",
-     "share": 0.07660000000000002
-    },
-    {
-     "chain": "base",
-     "gauge": "0xb4c58198b94bc5e85d95aade3af6f6f906ab063d",
-     "share": 0.041800000000000004
-    },
-    {
-     "chain": "arc",
-     "gauge": "0xe8333b5407222a7b3a1255402b83f89fec8722f3",
-     "share": 0.030600000000000002
-    },
-    {
-     "chain": "base",
-     "gauge": "0x0eeef484f6c0e9500b3f9c82f3c17a6cd7a0c448",
-     "share": 0.021500000000000002
-    }
-   ]
-  },
-  {
-   "rank": 8,
+   "rank": 2,
    "id": "18256",
    "owner": "0xb6f9f14f22ebe9ca04c31c6eda22e1d8973a46d3",
    "contract": true,
    "sAero": 18589,
-   "earned7d": 64.35,
-   "apr7d": 0.486,
+   "earned7d": 56.32,
+   "apr7d": 0.4658,
    "moves7d": 2,
    "lastMoved": 1797920830,
    "split": [
@@ -193,14 +50,42 @@
    ]
   },
   {
-   "rank": 9,
+   "rank": 3,
+   "id": "4976",
+   "owner": "0x7da08fba7a69c67c0d06fd433af0c53f9c75cee8",
+   "contract": false,
+   "sAero": 96805,
+   "earned7d": 291.86,
+   "apr7d": 0.4636,
+   "moves7d": 0,
+   "lastMoved": 1794757185,
+   "split": [
+    {
+     "chain": "base",
+     "gauge": "0xc4b5393d65a94b35442512e6b94670267a59acc5",
+     "share": 0.35
+    },
+    {
+     "chain": "base",
+     "gauge": "0x1b4aca92f7df7370f2ede1bf6575e54428f82fd3",
+     "share": 0.35
+    },
+    {
+     "chain": "optimism",
+     "gauge": "0x77eaf4905d8afca133529ed95a933fc37755fe21",
+     "share": 0.3
+    }
+   ]
+  },
+  {
+   "rank": 4,
    "id": "2013",
    "owner": "0x1900d224d697cf4ccd401486118b8a59ff07336c",
    "contract": false,
    "sAero": 17746,
-   "earned7d": 57.13,
-   "apr7d": 0.4519,
-   "moves7d": 1,
+   "earned7d": 52.3,
+   "apr7d": 0.4532,
+   "moves7d": 2,
    "lastMoved": 1797983455,
    "split": [
     {
@@ -231,13 +116,13 @@
    ]
   },
   {
-   "rank": 10,
+   "rank": 5,
    "id": "7083",
    "owner": "0xcf948d2a0ff05a795e20cb9014e17c0fd01d0dfc",
    "contract": false,
    "sAero": 15760,
-   "earned7d": 50.19,
-   "apr7d": 0.4472,
+   "earned7d": 42.48,
+   "apr7d": 0.4145,
    "moves7d": 0,
    "lastMoved": 1797323995,
    "split": [
@@ -247,27 +132,107 @@
      "share": 1
     }
    ]
+  },
+  {
+   "rank": 6,
+   "id": "2856",
+   "owner": "0xe8acafe8168153a0b0e5520c0bbdf1e8e0460322",
+   "contract": false,
+   "sAero": 17703,
+   "earned7d": 47.64,
+   "apr7d": 0.4138,
+   "moves7d": 0,
+   "lastMoved": 1793319035,
+   "split": [
+    {
+     "chain": "base",
+     "gauge": "0x12a984598a52f7c7890e1fab8e360ee2b432e918",
+     "share": 1
+    }
+   ]
+  },
+  {
+   "rank": 7,
+   "id": "7216",
+   "owner": "0xd86b11c0725042c977ef837430442ce2d607fa7f",
+   "contract": false,
+   "sAero": 21745,
+   "earned7d": 58.23,
+   "apr7d": 0.4118,
+   "moves7d": 0,
+   "lastMoved": 1797435086,
+   "split": [
+    {
+     "chain": "base",
+     "gauge": "0x232d0c6acdfe5c8c834bb51b70d579bef2541a54",
+     "share": 1
+    }
+   ]
+  },
+  {
+   "rank": 7,
+   "id": "8368",
+   "owner": "0x2fa8111171bc2886e6c73301e91f8cef908cd4b3",
+   "contract": false,
+   "sAero": 77433,
+   "earned7d": 207.35,
+   "apr7d": 0.4118,
+   "moves7d": 0,
+   "lastMoved": 1797435828,
+   "split": [
+    {
+     "chain": "base",
+     "gauge": "0x232d0c6acdfe5c8c834bb51b70d579bef2541a54",
+     "share": 1
+    }
+   ]
+  },
+  {
+   "rank": 7,
+   "id": "8307",
+   "owner": "0x3011c65a87afeec0ceafca52e08fda25c6eeaac9",
+   "contract": false,
+   "sAero": 84077,
+   "earned7d": 225.14,
+   "apr7d": 0.4118,
+   "moves7d": 0,
+   "lastMoved": 1797435759,
+   "split": [
+    {
+     "chain": "base",
+     "gauge": "0x232d0c6acdfe5c8c834bb51b70d579bef2541a54",
+     "share": 1
+    }
+   ]
+  },
+  {
+   "rank": 7,
+   "id": "10869",
+   "owner": "0x08210aeeed3b17bb8dc1087201ba23af1f262daa",
+   "contract": false,
+   "sAero": 10255,
+   "earned7d": 27.46,
+   "apr7d": 0.4118,
+   "moves7d": 0,
+   "lastMoved": 1797322507,
+   "split": [
+    {
+     "chain": "base",
+     "gauge": "0x232d0c6acdfe5c8c834bb51b70d579bef2541a54",
+     "share": 1
+    }
+   ]
   }
  ],
  "together": [
   {
    "chain": "base",
-   "gauge": "0xac73e33dae3f7a46f8435e7538dcc7136bf7b896",
-   "share": 0.30000000000000004
-  },
-  {
-   "chain": "base",
-   "gauge": "0x230ec639ae09b4cdea38b5665910e3b10f1b8eb8",
-   "share": 0.1
+   "gauge": "0x232d0c6acdfe5c8c834bb51b70d579bef2541a54",
+   "share": 0.4
   },
   {
    "chain": "optimism",
    "gauge": "0x81c215c79a510bad38a71c106b2d25366c64f6cf",
-   "share": 0.1
-  },
-  {
-   "chain": "base",
-   "gauge": "0x4e054a8542d5b772ab1bda187f14208274c9867a",
    "share": 0.1
   },
   {
@@ -277,8 +242,23 @@
   },
   {
    "chain": "base",
+   "gauge": "0x12a984598a52f7c7890e1fab8e360ee2b432e918",
+   "share": 0.1
+  },
+  {
+   "chain": "base",
    "gauge": "0x165781eeaeff7658076f0b73a0c44a4d111b3534",
    "share": 0.068411376
+  },
+  {
+   "chain": "base",
+   "gauge": "0xc4b5393d65a94b35442512e6b94670267a59acc5",
+   "share": 0.034999999999999996
+  },
+  {
+   "chain": "base",
+   "gauge": "0x1b4aca92f7df7370f2ede1bf6575e54428f82fd3",
+   "share": 0.034999999999999996
   },
   {
    "chain": "base",
@@ -286,19 +266,14 @@
    "share": 0.034999999999999996
   },
   {
-   "chain": "base",
-   "gauge": "0x8808acef598dd44905b5cc34f068804b2fa7660d",
-   "share": 0.03025
+   "chain": "optimism",
+   "gauge": "0x77eaf4905d8afca133529ed95a933fc37755fe21",
+   "share": 0.03
   },
   {
    "chain": "base",
    "gauge": "0xdff4ae8c0984bb59e757e1018d217290c084df40",
    "share": 0.029999999999999992
-  },
-  {
-   "chain": "base",
-   "gauge": "0xa72e6401db1312e406e73fb6084a14c6005fc349",
-   "share": 0.023840000000000004
   },
   {
    "chain": "base",
@@ -312,18 +287,8 @@
   },
   {
    "chain": "base",
-   "gauge": "0x47b47a61ed91bfbb998aafe0e4735b5b2736551c",
-   "share": 0.015880000000000002
-  },
-  {
-   "chain": "base",
    "gauge": "0xe932a09566a17d0d3eabee0c47544c6488ea7fbe",
    "share": 0.013349073999999999
-  },
-  {
-   "chain": "base",
-   "gauge": "0x2cd47ba367766a8a5ab641825fbf4a3a29e92ec9",
-   "share": 0.01298
   },
   {
    "chain": "base",
@@ -332,28 +297,8 @@
   },
   {
    "chain": "base",
-   "gauge": "0x4f30e5938e40b48879ae507d813e0749c59be641",
-   "share": 0.007660000000000002
-  },
-  {
-   "chain": "base",
    "gauge": "0x7c0a05c1739963d9bef70e0c6fe4271ece47a4f2",
    "share": 0.004999999999999999
-  },
-  {
-   "chain": "base",
-   "gauge": "0xb4c58198b94bc5e85d95aade3af6f6f906ab063d",
-   "share": 0.0041800000000000006
-  },
-  {
-   "chain": "arc",
-   "gauge": "0xe8333b5407222a7b3a1255402b83f89fec8722f3",
-   "share": 0.0030600000000000002
-  },
-  {
-   "chain": "base",
-   "gauge": "0x0eeef484f6c0e9500b3f9c82f3c17a6cd7a0c448",
-   "share": 0.00215
   }
  ]
 }
