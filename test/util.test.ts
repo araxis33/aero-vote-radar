@@ -148,3 +148,16 @@ test("sanitizeSymbol strips Unicode bidi override/embedding/isolate characters a
   assert.equal(sanitizeSymbol("\u2066\u2067\u2068\u2069FAKE"), "FAKE");
   assert.equal(sanitizeSymbol("USD\u200eC\u200f"), "USDC");
 });
+
+test("sanitizeSymbol strips zero-width characters a malicious token could hide inside its symbol to impersonate a real one", () => {
+  // "USD\u200bC" prints and displays as "USDC" everywhere this radar shows a
+  // symbol (terminal, web page, JSON), with nothing visible to tell it apart
+  // from the real token it imitates — the same impersonation risk as the bidi
+  // trick above, from the opposite direction (hiding a character instead of
+  // reordering one).
+  assert.equal(sanitizeSymbol("USD\u200bC"), "USDC");
+  assert.equal(sanitizeSymbol("USD\u200c\u200dC"), "USDC");
+  assert.equal(sanitizeSymbol("USD\u2060C"), "USDC");
+  assert.equal(sanitizeSymbol("\ufeffUSDC"), "USDC");
+  assert.equal(sanitizeSymbol("US\u00adDC"), "USDC");
+});

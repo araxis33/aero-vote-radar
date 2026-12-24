@@ -70,8 +70,8 @@ export function formatError(err: unknown): string {
 }
 
 /**
- * Strips ASCII control characters (0x00–0x1F, 0x7F) and Unicode bidirectional
- * control characters from a token's on-chain `symbol()` return value.
+ * Strips ASCII control characters (0x00–0x1F, 0x7F) and Unicode bidirectional/
+ * invisible formatting characters from a token's on-chain `symbol()` return value.
  *
  * `symbol()` is a free-form string on a permissionless ERC-20 contract — anyone
  * can deploy a token whose symbol is itself raw control bytes, an ANSI/terminal
@@ -84,19 +84,29 @@ export function formatError(err: unknown): string {
  * where the symbol is first read (src/v3.ts's `readPoolMeta`) covers every
  * consumer, the plain-text tables included.
  *
- * The bidi overrides/embeddings (U+202A–U+202E) and isolates (U+2066–U+2069),
- * plus the lone LRM/RLM marks (U+200E/U+200F), are not ASCII control bytes, so
- * the check above misses them — but a terminal (and a browser rendering the
- * same symbol on the web page) still honours them as display-order controls,
- * the same "Trojan Source"-style trick (CVE-2021-42574) applied to a token
- * symbol instead of source code: a malicious token can make its own ticker
- * read as a trusted one in the table without changing a single visible
- * character, which `JSON.stringify` escaping `--json`/the MCP server already
- * relies on for the control bytes above does nothing to stop either, since
- * they're valid, printable Unicode.
+ * The bidi overrides/embeddings (U+202A–U+202E) and isolates (U+2066–U+2069)
+ * are not ASCII control bytes, so the check above misses them — but a terminal
+ * (and a browser rendering the same symbol on the web page) still honours them
+ * as display-order controls, the same "Trojan Source"-style trick
+ * (CVE-2021-42574) applied to a token symbol instead of source code: a
+ * malicious token can make its own ticker read as a trusted one in the table
+ * without changing a single visible character, which `JSON.stringify`
+ * escaping `--json`/the MCP server already relies on for the control bytes
+ * above does nothing to stop either, since they're valid, printable Unicode.
+ *
+ * The zero-width characters in U+200B–U+200F (zero-width space, ZWNJ, ZWJ,
+ * plus the LRM/RLM marks already covered for the bidi reason above), U+2060
+ * (word joiner), U+FEFF (zero-width no-break space / BOM) and U+00AD (soft
+ * hyphen) are the same kind of risk from the other direction: instead of
+ * reordering a symbol's visible characters, they hide inside it, invisibly. A
+ * token symbol of "USD\u200bC" prints and displays identically to "USDC" in a
+ * terminal, the web page and `--json`'s escaped output alike (none of those
+ * three render a zero-width character as anything), so a pool paying out in a
+ * fake token can impersonate a real one's ticker in every list this radar
+ * produces with nothing to tell the two apart by eye.
  */
 export function sanitizeSymbol(raw: string): string {
-  return raw.replace(/[\x00-\x1f\x7f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "");
+  return raw.replace(/[\x00-\x1f\x7f\u00ad\u200b-\u200f\u202a-\u202e\u2060\u2066-\u2069\ufeff]/g, "");
 }
 
 /**
