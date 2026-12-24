@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-24T03:47:17.407Z",
+ "checkedAt": "2026-12-24T04:47:18.176Z",
  "source": "dromos.kitchen",
  "boardAsOf": "2026-12-24T01:43:34.801037Z",
  "positions": [
@@ -124,27 +124,17 @@
    "earned7d": 75.6,
    "apr7d": 0.3905,
    "moves7d": 2,
-   "lastMoved": 1797903710,
+   "lastMoved": 1798087840,
    "split": [
     {
      "chain": "base",
-     "gauge": "0xa1671ce478048118a515c59aacb625ca51e9e832",
-     "share": 0.25
+     "gauge": "0x1b4aca92f7df7370f2ede1bf6575e54428f82fd3",
+     "share": 0.5
     },
     {
      "chain": "base",
-     "gauge": "0x232d0c6acdfe5c8c834bb51b70d579bef2541a54",
-     "share": 0.25
-    },
-    {
-     "chain": "base",
-     "gauge": "0x4f30e5938e40b48879ae507d813e0749c59be641",
-     "share": 0.25
-    },
-    {
-     "chain": "base",
-     "gauge": "0x59ffe7c6d7899a3b38055cb89e014bbf7330dbcf",
-     "share": 0.25
+     "gauge": "0x02256e78b5116f24fe16aeea83b827c1c79b5596",
+     "share": 0.5
     }
    ]
   },
@@ -157,12 +147,17 @@
    "earned7d": 31.14,
    "apr7d": 0.3868,
    "moves7d": 2,
-   "lastMoved": 1797915235,
+   "lastMoved": 1798086235,
    "split": [
     {
      "chain": "base",
-     "gauge": "0x58c012ec3dd4d44af2415a111efff69f879fe0f6",
-     "share": 1
+     "gauge": "0x75d8f2fe351b97771348b1ff4c3f8f388d506158",
+     "share": 0.7799999999999999
+    },
+    {
+     "chain": "base",
+     "gauge": "0x89cdcc334a9a8d453551e1c7d8bb0fc62e1cfc6b",
+     "share": 0.22
     }
    ]
   },
@@ -257,11 +252,6 @@
   },
   {
    "chain": "base",
-   "gauge": "0x58c012ec3dd4d44af2415a111efff69f879fe0f6",
-   "share": 0.1
-  },
-  {
-   "chain": "base",
    "gauge": "0x46a9dca72d78366571be583aa69c1dc16e6889fb",
    "share": 0.1
   },
@@ -269,6 +259,21 @@
    "chain": "base",
    "gauge": "0xcba7452690663d6789c0115fe889c9da85bf8c56",
    "share": 0.1
+  },
+  {
+   "chain": "base",
+   "gauge": "0x1b4aca92f7df7370f2ede1bf6575e54428f82fd3",
+   "share": 0.08499999999999999
+  },
+  {
+   "chain": "base",
+   "gauge": "0x75d8f2fe351b97771348b1ff4c3f8f388d506158",
+   "share": 0.07799999999999999
+  },
+  {
+   "chain": "base",
+   "gauge": "0x02256e78b5116f24fe16aeea83b827c1c79b5596",
+   "share": 0.0625
   },
   {
    "chain": "base",
@@ -281,44 +286,19 @@
    "share": 0.034999999999999996
   },
   {
-   "chain": "base",
-   "gauge": "0x1b4aca92f7df7370f2ede1bf6575e54428f82fd3",
-   "share": 0.034999999999999996
-  },
-  {
    "chain": "optimism",
    "gauge": "0x77eaf4905d8afca133529ed95a933fc37755fe21",
    "share": 0.03
   },
   {
    "chain": "base",
-   "gauge": "0xa1671ce478048118a515c59aacb625ca51e9e832",
-   "share": 0.025
-  },
-  {
-   "chain": "base",
-   "gauge": "0x232d0c6acdfe5c8c834bb51b70d579bef2541a54",
-   "share": 0.025
-  },
-  {
-   "chain": "base",
-   "gauge": "0x4f30e5938e40b48879ae507d813e0749c59be641",
-   "share": 0.025
-  },
-  {
-   "chain": "base",
-   "gauge": "0x59ffe7c6d7899a3b38055cb89e014bbf7330dbcf",
-   "share": 0.025
+   "gauge": "0x89cdcc334a9a8d453551e1c7d8bb0fc62e1cfc6b",
+   "share": 0.022
   },
   {
    "chain": "base",
    "gauge": "0x29c8fe7c1670429d195abf2fd3cec7f9d849a09e",
    "share": 0.018970000000000004
-  },
-  {
-   "chain": "base",
-   "gauge": "0x02256e78b5116f24fe16aeea83b827c1c79b5596",
-   "share": 0.0125
   },
   {
    "chain": "ink",
