@@ -281,12 +281,19 @@ export function steadySplitWithMoveCost(
     if (steadyNow(g, minShareAmount) * holdDays > fee) picked.push(g);
   }
 
+  // Left to splitAllocationWithMoveCost itself (which already filters to pools
+  // with a known fee and then checks what the split actually earns per
+  // network, combined across every pool of its that the split uses): a
+  // pre-filter here by whether a pool earns its fee back alone, at the full
+  // amount, would exclude a network whenever every one of its pools failed
+  // that solo test — even when splitting the amount across two or more of
+  // that network's pools earns back the fee just fine, the same concavity
+  // splitAllocation's own greedy 5% steps relies on (dilutedPerDay's
+  // diminishing returns mean two half-shares typically out-earn one pool
+  // taking the full amount). The page's arSteadySplit learned this the same
+  // way (17.11.2026) and dropped its own solo pre-filter for the same reason.
   if (picked.length === 0) {
-    const candidates = pools.filter((g) => {
-      const fee = feeOf(chainOf(g));
-      return fee !== undefined && steadyNow(g, amount) * holdDays > fee;
-    });
-    return { split: splitAllocationWithMoveCost(candidates, amount, moveCostUsd), steady: false };
+    return { split: splitAllocationWithMoveCost(pools, amount, moveCostUsd), steady: false };
   }
 
   const percents = evenPercents(picked.length);

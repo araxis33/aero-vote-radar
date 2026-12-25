@@ -182,6 +182,25 @@ test("steadySplitWithMoveCost falls back to greedy and drops a network that lose
   assert.deepEqual(result, { split: splitAllocation([base], amount), steady: false });
 });
 
+test("steadySplitWithMoveCost keeps a network whose pools only pay back their fee once split between them", () => {
+  // Each pool alone, given the full amount, earns less than the fee back over the
+  // 47 h hold (dilutedPerDay's diminishing returns): 10 * 100,000 / 110,000 = 9.09/day,
+  // *47h = $17.80 < $30 fee. Splitting the amount 50/50 between the two dilutes each
+  // pool less, so the combined total clears the fee: 2 * (10 * 50,000 / 60,000) =
+  // $16.67/day, *47h = $32.64 > $30. A pre-filter that tests each pool alone at the
+  // full amount would exclude both and drop optimism from the split entirely, even
+  // though splitting between them is exactly what makes the network worth moving to.
+  const a = g("A", 10_000, 10, { chain: "optimism" });
+  const b = g("B", 10_000, 10, { chain: "optimism" });
+  const amount = 100_000;
+  const { split, steady } = steadySplitWithMoveCost([a, b], amount, { optimism: { usd: 30, samples: 10 } });
+  assert.equal(steady, false);
+  assert.deepEqual(
+    split.map((s) => [s.gauge.symbol0, s.amount]).sort(),
+    [["A", 50_000], ["B", 50_000]],
+  );
+});
+
 test("trendOf says new under 36 h of data, then compares the last 24 h with the window", () => {
   assert.equal(trendOf(g("A", 1, 10, { fees24hUsdPerDay: 20 }), 30).label, "new");
   assert.equal(trendOf(g("A", 1, 10, { fees24hUsdPerDay: 20 }), 66).label, "rising");
