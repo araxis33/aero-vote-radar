@@ -1,7 +1,7 @@
 {
- "checkedAt": "2026-12-25T11:47:17.588Z",
+ "checkedAt": "2026-12-25T12:47:17.943Z",
  "source": "dromos.kitchen",
- "boardAsOf": "2026-12-25T05:47:52.807237Z",
+ "boardAsOf": "2026-12-25T11:45:56.282279Z",
  "positions": [
   {
    "rank": 1,
@@ -9,8 +9,8 @@
    "owner": "0xfa103148ea6febe06f41aa49c55181c1da99a265",
    "contract": false,
    "sAero": 14946,
-   "earned7d": 48.49,
-   "apr7d": 0.5182,
+   "earned7d": 50.46,
+   "apr7d": 0.5159,
    "moves7d": 4,
    "lastMoved": 1798106887,
    "split": [
@@ -27,8 +27,8 @@
    "owner": "0x7da08fba7a69c67c0d06fd433af0c53f9c75cee8",
    "contract": false,
    "sAero": 96805,
-   "earned7d": 280.63,
-   "apr7d": 0.4312,
+   "earned7d": 283.89,
+   "apr7d": 0.4186,
    "moves7d": 0,
    "lastMoved": 1794757185,
    "split": [
@@ -55,8 +55,8 @@
    "owner": "0x199b8f1f8e4a71a8b1595aa50daba17970407497",
    "contract": false,
    "sAero": 15868,
-   "earned7d": 43.56,
-   "apr7d": 0.4084,
+   "earned7d": 46.21,
+   "apr7d": 0.4157,
    "moves7d": 0,
    "lastMoved": 1794921133,
    "split": [
@@ -68,13 +68,13 @@
    ]
   },
   {
-   "rank": 4,
+   "rank": 3,
    "id": "16465",
    "owner": "0x42833c6d1496528adf7d22d5f631f8bb0b624724",
    "contract": false,
    "sAero": 42981,
-   "earned7d": 118,
-   "apr7d": 0.4084,
+   "earned7d": 125.16,
+   "apr7d": 0.4157,
    "moves7d": 0,
    "lastMoved": 1797384133,
    "split": [
@@ -91,8 +91,8 @@
    "owner": "0x41870186e8cf4c6d445492a9f7bb233a02a9b633",
    "contract": false,
    "sAero": 99386,
-   "earned7d": 270.54,
-   "apr7d": 0.4049,
+   "earned7d": 274.5,
+   "apr7d": 0.3943,
    "moves7d": 2,
    "lastMoved": 1798077581,
    "split": [
@@ -139,8 +139,8 @@
    "owner": "0xef2ec5d160442de32244be2c65a55d9d31d501fb",
    "contract": true,
    "sAero": 12500,
-   "earned7d": 32.86,
-   "apr7d": 0.391,
+   "earned7d": 34.11,
+   "apr7d": 0.3896,
    "moves7d": 3,
    "lastMoved": 1798086235,
    "split": [
@@ -162,8 +162,8 @@
    "owner": "0x41870186e8cf4c6d445492a9f7bb233a02a9b633",
    "contract": false,
    "sAero": 58110,
-   "earned7d": 142.49,
-   "apr7d": 0.3648,
+   "earned7d": 146.99,
+   "apr7d": 0.3611,
    "moves7d": 4,
    "lastMoved": 1798008278,
    "split": [
@@ -215,8 +215,8 @@
    "owner": "0x8f466c831b3a02ec721485c0859c2d95cb8b70e6",
    "contract": true,
    "sAero": 13016,
-   "earned7d": 31,
-   "apr7d": 0.3543,
+   "earned7d": 31.66,
+   "apr7d": 0.3472,
    "moves7d": 3,
    "lastMoved": 1798086126,
    "split": [
@@ -234,30 +234,12 @@
   },
   {
    "rank": 9,
-   "id": "5730",
-   "owner": "0x1477d5f0cbbc8a91b837c1e049ae14a5eee1aeb8",
-   "contract": false,
-   "sAero": 11828,
-   "earned7d": 27.61,
-   "apr7d": 0.3473,
-   "moves7d": 0,
-   "lastMoved": 1794242406,
-   "split": [
-    {
-     "chain": "base",
-     "gauge": "0x75d8f2fe351b97771348b1ff4c3f8f388d506158",
-     "share": 1
-    }
-   ]
-  },
-  {
-   "rank": 10,
    "id": "9399",
    "owner": "0x8f466c831b3a02ec721485c0859c2d95cb8b70e6",
    "contract": true,
    "sAero": 14335,
-   "earned7d": 33.34,
-   "apr7d": 0.3459,
+   "earned7d": 34.06,
+   "apr7d": 0.3392,
    "moves7d": 3,
    "lastMoved": 1798086122,
    "split": [
@@ -270,6 +252,24 @@
      "chain": "base",
      "gauge": "0x0797da9f6e32307ab290d2715b97ae0946842b3d",
      "share": 0.36
+    }
+   ]
+  },
+  {
+   "rank": 10,
+   "id": "5730",
+   "owner": "0x1477d5f0cbbc8a91b837c1e049ae14a5eee1aeb8",
+   "contract": false,
+   "sAero": 11828,
+   "earned7d": 27.78,
+   "apr7d": 0.3352,
+   "moves7d": 0,
+   "lastMoved": 1794242406,
+   "split": [
+    {
+     "chain": "base",
+     "gauge": "0x75d8f2fe351b97771348b1ff4c3f8f388d506158",
+     "share": 1
     }
    ]
   }
