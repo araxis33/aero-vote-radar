@@ -11,6 +11,7 @@ import { registryFromDeployment, scanV3, type V3ScanFile, type V3ScanGauge, type
 import { appendV3Sample, poolKey, steadiness, windowStart, type V3HistoryFile } from "./v3History.js";
 import { renderV3LlmsTxt } from "./v3Llms.js";
 import { scanTopAllocators } from "./topAllocators.js";
+import { movePace } from "./pace.js";
 import { readMoveCosts, type MoveCostClient } from "./moveCost.js";
 
 /**
@@ -174,6 +175,7 @@ async function main() {
       console.error(`v3: move costs skipped: ${formatError(err)}`);
     }
   }
+  out.pace = movePace(history, out.moveCostUsd) ?? undefined;
   writeFileSync(outPath, JSON.stringify(out, null, 1) + "\n");
   console.error(`v3: ${out.status}, ${gauges.length} gauges -> ${outPath}`);
   // The same scan as plain text for AI assistants, next to the page (docs/llms.txt).

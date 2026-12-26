@@ -1,3 +1,4 @@
+import type { MovePace } from "./pace.js";
 import { parseAbi, parseAbiItem, type Address } from "viem";
 import { mapWithConcurrency, sanitizeSymbol } from "./util.js";
 
@@ -293,6 +294,8 @@ export interface V3ScanFile {
   chains?: Record<string, { status: V3ScanFile["status"] | "error"; windowHours: number; gauges: number; error?: string }>;
   /** Median fee in USD to move sAERO from Base into a pool on each other network (src/moveCost.ts); absent when it couldn't be read. */
   moveCostUsd?: Record<string, { usd: number; samples: number }>;
+  /** How often moving pays, from the hourly history (src/pace.ts); absent while the history is too short. */
+  pace?: MovePace;
 }
 
 const ZERO = /^0x0*$/;

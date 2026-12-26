@@ -77,7 +77,9 @@ export function renderV3LlmsTxt(scan: V3ScanFile): string {
     "",
     "- Each sAERO stake can change its allocation once every 47 hours, separately on each network; a new stake's first allocation has no wait.",
     "- Your own stake dilutes a pool: per day ≈ the pool's daily rewards × your sAERO / (sAERO already in the pool + yours).",
-    "- Top pools cool off fast; moving every 47 h earned about 1.7× moving weekly in a 3-week backtest on pre-launch Aerodrome fees.",
+    ...(scan.pace
+      ? [`- How often to move: following the radar's pick every 47 h earned ${scan.pace.vsWeekly["47"].toFixed(2)}× what moving weekly did, after move-in fees (last ${scan.pace.days} days on Aero, ${scan.pace.starts} overlapping 14-day stretches, recounted every scan).`]
+      : []),
     `- Allocate at https://app.aero.xyz/markets/allocate in your own wallet. The radar never holds funds.`,
     "",
     "## Links",
