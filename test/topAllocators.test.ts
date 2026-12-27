@@ -1,8 +1,19 @@
 import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { buildTopAllocators, pickTop, scanTopAllocators, splitOf, together, DROMOS_BOARD_URL, type DromosBoard } from "../src/topAllocators.js";
+import {
+  buildTopAllocators,
+  pickTop,
+  scanTopAllocators,
+  splitOf,
+  together,
+  DROMOS_BOARD_URL,
+  TOP_ALLOCATORS_RETRY_COUNT,
+  type DromosBoard,
+} from "../src/topAllocators.js";
 import type { StakeOnChain } from "../src/stakes.js";
 import { CHAIN_NAMES } from "../src/radar.js";
+
+const BOARD_ATTEMPTS = TOP_ALLOCATORS_RETRY_COUNT + 1;
 
 // Selectors from src/stakes.ts, copied here (not exported) so the mocked RPC
 // responses below can be routed by which on-chain call they answer.
@@ -28,9 +39,24 @@ function rpcAnswer(data: string) {
 }
 
 const originalFetch = global.fetch;
+const originalSetTimeout = global.setTimeout;
 afterEach(() => {
   global.fetch = originalFetch;
+  global.setTimeout = originalSetTimeout;
 });
+
+/**
+ * Fires a `setTimeout` callback on the next microtask instead of waiting out
+ * its real delay, the same helper test/prices.test.ts uses for DefiLlama's
+ * retry delay — so a test that drives scanTopAllocators through every retry
+ * doesn't burn real wall-clock time.
+ */
+function stubSetTimeoutToFireImmediately() {
+  global.setTimeout = ((fn: (...args: unknown[]) => void, _delay?: number, ...args: unknown[]) => {
+    queueMicrotask(() => fn(...args));
+    return 0 as unknown as ReturnType<typeof setTimeout>;
+  }) as typeof setTimeout;
+}
 
 const pos = (id: string, rank: number | null, size = 20_000): DromosBoard["positions"][number] => ({
   id,
@@ -97,29 +123,65 @@ test("buildTopAllocators: dromos figures, latest move on any network, split from
   assert.equal(f.together.length, 2);
 });
 
-test("scanTopAllocators throws a clear error naming dromos.kitchen when the network request itself fails", async () => {
+test("scanTopAllocators throws a clear error naming dromos.kitchen when the network request itself fails, after retrying", async () => {
+  stubSetTimeoutToFireImmediately();
+  let calls = 0;
   global.fetch = (async () => {
+    calls++;
     throw new TypeError("fetch failed");
   }) as unknown as typeof fetch;
 
   await assert.rejects(() => scanTopAllocators(new Date()), /Could not reach dromos\.kitchen \(fetch failed\)/);
+  assert.equal(calls, BOARD_ATTEMPTS, "an unrecoverable network failure should be retried before giving up");
 });
 
-test("scanTopAllocators throws a clear error on a non-ok HTTP response from the leaderboard", async () => {
-  global.fetch = (async () => ({ ok: false, status: 503 })) as unknown as typeof fetch;
+test("scanTopAllocators throws a clear error on a non-ok HTTP response from the leaderboard, after retrying", async () => {
+  stubSetTimeoutToFireImmediately();
+  let calls = 0;
+  global.fetch = (async () => {
+    calls++;
+    return { ok: false, status: 503 };
+  }) as unknown as typeof fetch;
 
   await assert.rejects(() => scanTopAllocators(new Date()), /dromos\.kitchen HTTP 503/);
+  assert.equal(calls, BOARD_ATTEMPTS, "a non-ok response should be retried before giving up");
 });
 
-test("scanTopAllocators throws a clear error when the leaderboard response isn't valid JSON", async () => {
-  global.fetch = (async () => ({
-    ok: true,
-    json: async () => {
-      throw new SyntaxError("Unexpected token '<', \"<!doctype \"... is not valid JSON");
-    },
-  })) as unknown as typeof fetch;
+test("scanTopAllocators throws a clear error when the leaderboard response isn't valid JSON, after retrying", async () => {
+  stubSetTimeoutToFireImmediately();
+  let calls = 0;
+  global.fetch = (async () => {
+    calls++;
+    return {
+      ok: true,
+      json: async () => {
+        throw new SyntaxError("Unexpected token '<', \"<!doctype \"... is not valid JSON");
+      },
+    };
+  }) as unknown as typeof fetch;
 
   await assert.rejects(() => scanTopAllocators(new Date()), /dromos\.kitchen did not return valid JSON \(Unexpected token/);
+  assert.equal(calls, BOARD_ATTEMPTS, "a response that fails to parse as JSON should be retried before giving up");
+});
+
+test("scanTopAllocators recovers if the leaderboard fetch fails once and then succeeds", async () => {
+  stubSetTimeoutToFireImmediately();
+  // An empty board still reads every chain's cooldown (scanTopAllocators does
+  // that regardless of how many positions there are), so those RPC calls go
+  // through the same stubbed `fetch` — counted separately here, by URL, so
+  // they don't inflate the leaderboard's own retry count.
+  const board: DromosBoard = { asOf: "2026-10-26T00:00:00Z", minSize: 10_000, positions: [] };
+  let boardCalls = 0;
+  global.fetch = (async (url: string) => {
+    if (url !== DROMOS_BOARD_URL) return { ok: true, json: async () => ({ result: "0x0" }) };
+    boardCalls++;
+    if (boardCalls === 1) throw new Error("transient network blip");
+    return { ok: true, json: async () => board };
+  }) as unknown as typeof fetch;
+
+  const file = await scanTopAllocators(new Date());
+  assert.equal(boardCalls, 2, "should have retried once and succeeded, not given up after the first failure");
+  assert.equal(file.boardAsOf, board.asOf);
 });
 
 test("scanTopAllocators throws when the leaderboard has no positions array", async () => {

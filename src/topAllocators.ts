@@ -17,6 +17,14 @@ import { mapWithConcurrency } from "./util.js";
 export const DROMOS_BOARD_URL = "https://dromos.kitchen/aero-analytics/leaderboard.json";
 export const TOP_ALLOCATORS = 10;
 const FETCH_TIMEOUT_MS = 30_000;
+// Mirrors src/prices.ts's DefiLlama retry and src/stakes.ts's per-network RPC
+// retry: a public, unauthenticated endpoint occasionally drops a request or
+// answers with a transient 5xx, and that single blip shouldn't cost the whole
+// hour's "top allocators" file — which, before this, it did: scanTopAllocators
+// gave up on the first failure of any kind (network error, non-ok response, or
+// a body that failed to parse as JSON).
+export const TOP_ALLOCATORS_RETRY_COUNT = 2;
+export const TOP_ALLOCATORS_RETRY_DELAY_MS = 1000;
 
 /** dromos.kitchen's leaderboard; `p["7d"]` is [rank or null, USD earned, APR as a fraction, moves]. */
 export interface DromosBoard {
@@ -136,6 +144,43 @@ export function buildTopAllocators(
 }
 
 /**
+ * Fetches and parses the leaderboard, retrying a dropped connection, a
+ * timeout, a non-ok response or a body that fails to parse as JSON — up to
+ * TOP_ALLOCATORS_RETRY_COUNT extra attempts — before giving up with the same
+ * error message a first-attempt failure already gave (the net the three
+ * throws below already cast; the fix here is to cast it more than once).
+ */
+async function fetchBoard(): Promise<DromosBoard> {
+  let lastError = "";
+  for (let attempt = 0; attempt <= TOP_ALLOCATORS_RETRY_COUNT; attempt++) {
+    try {
+      const res = await fetch(DROMOS_BOARD_URL, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+      if (!res.ok) {
+        lastError = `dromos.kitchen HTTP ${res.status}`;
+      } else {
+        try {
+          return (await res.json()) as DromosBoard;
+        } catch (err) {
+          // Same gap src/radar.ts's fetchScan already closed: a 200 with a body that
+          // isn't JSON (a CDN/host error page, a connection dropped mid-transfer)
+          // would otherwise surface as a bare SyntaxError with no hint of which
+          // request failed, unlike every other failure path here.
+          lastError = `dromos.kitchen did not return valid JSON (${err instanceof Error ? err.message : String(err)})`;
+        }
+      }
+    } catch (err) {
+      // Same gap as src/radar.ts's fetchScan: a DNS failure, connection refused, or
+      // the AbortSignal timing out makes `fetch` itself reject rather than resolve
+      // with a non-ok response, which otherwise surfaced as a bare "fetch
+      // failed"/"TimeoutError" with no mention of dromos.kitchen.
+      lastError = `Could not reach dromos.kitchen (${err instanceof Error ? err.message : String(err)}).`;
+    }
+    if (attempt < TOP_ALLOCATORS_RETRY_COUNT) await new Promise((resolve) => setTimeout(resolve, TOP_ALLOCATORS_RETRY_DELAY_MS));
+  }
+  throw new Error(lastError);
+}
+
+/**
  * Reads the leaderboard and the top positions' splits on every network. Throws if any network fails, so a partial split never ships.
  *
  * Each position's split costs readStakeOn several serial RPC round trips (tokenStates,
@@ -146,27 +191,7 @@ export function buildTopAllocators(
  * network had the same cost without the same guard.
  */
 export async function scanTopAllocators(now: Date, n = TOP_ALLOCATORS): Promise<TopAllocatorsFile> {
-  let res: Response;
-  try {
-    res = await fetch(DROMOS_BOARD_URL, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
-  } catch (err) {
-    // Same gap as src/radar.ts's fetchScan: a DNS failure, connection refused, or
-    // the AbortSignal timing out makes `fetch` itself reject rather than resolve
-    // with a non-ok response, which otherwise surfaced as a bare "fetch
-    // failed"/"TimeoutError" with no mention of dromos.kitchen.
-    throw new Error(`Could not reach dromos.kitchen (${err instanceof Error ? err.message : String(err)}).`);
-  }
-  if (!res.ok) throw new Error(`dromos.kitchen HTTP ${res.status}`);
-  let board: DromosBoard;
-  try {
-    board = (await res.json()) as DromosBoard;
-  } catch (err) {
-    // Same gap src/radar.ts's fetchScan already closed: a 200 with a body that
-    // isn't JSON (a CDN/host error page, a connection dropped mid-transfer)
-    // would otherwise surface as a bare SyntaxError with no hint of which
-    // request failed, unlike every other failure path here.
-    throw new Error(`dromos.kitchen did not return valid JSON (${err instanceof Error ? err.message : String(err)})`);
-  }
+  const board = await fetchBoard();
   if (!Array.isArray(board.positions)) throw new Error("dromos.kitchen: no positions in the leaderboard");
   const top = pickTop(board, n);
   const reads = new Map<string, Record<string, StakeOnChain>>(top.map((p) => [p.id, {}]));
