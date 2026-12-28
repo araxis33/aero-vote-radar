@@ -1,8 +1,10 @@
 <!doctype html>
 <html lang="en">
 <head>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<script src="theme.js?v=7" data-home="https://deftools.xyz/"></script>
 <meta charset="utf-8">
-<script src="theme.js"></script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aero Vote Radar — where your sAERO earns the most on Aero</title>
 <meta name="description" content="Enter how much sAERO you hold and see what every Aero pool on 7 networks pays you per day, after your own stake dilutes it. Your 47 h timer per network, rescanned every hour. Free, read-only.">
@@ -16,7 +18,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"Aero Vote Radar","url":"https://aero.deftools.xyz/","applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Shows sAERO holders where to allocate on Aero across its seven networks: what every pool pays per day for the amount entered, after that stake dilutes it, with the 47 h timer per network. Rescanned hourly from Aero's contracts. Free, read-only.","sameAs":["https://github.com/araxis33/aero-vote-radar","https://www.npmjs.com/package/aero-vote-radar"],"isAccessibleForFree":true}
 </script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cpath fill='%230433ff' d='M29.5 62.6c1.4-5.5 11.8-11.2 16.7-13.8 14.7-7 30.5-11.3 46.3-14.7 3.6-.8 7.3-1.5 11-2.1 6.7-1.5 3.2-9.7-2.9-7.6-6.5 1.1-12.9 2.5-19.3 4-14.8 3.7-29.6 8.1-43.1 15.4-6.9 3.9-15.6 9.2-17.5 17.4 0 .4-.2.9-.1 1.4v1c0 .3 0 .7.1 1 3.6 15.9 45.5 20.9 59.6 22.3 6.6.8 13.3 1.1 19.9 1.5 2 .6 3.1-2 .8-2.3-1 0-2-.2-3.1-.3-17-1.6-34.2-4-50.4-9.8-3.8-1.3-7.5-2.9-10.9-5.1-2.2-1.4-4.4-2.9-5.9-5.1-.2-.3-.3-.6-.5-.9 0-.1 0-.3-.1-.4v-1.4z'/%3E%3Cpath fill='%23ff1100' d='M29.5 86.4c1.4-5.5 11.8-11.2 16.7-13.8 14.7-7 30.5-11.3 46.3-14.7 3.6-.8 7.3-1.5 11-2.1 6.7-1.5 3.2-9.7-2.9-7.6-6.5 1.1-12.9 2.5-19.3 4-14.8 3.7-29.6 8.1-43.1 15.4-6.9 3.9-15.6 9.2-17.5 17.4 0 .4-.2.9-.1 1.4v1c0 .3 0 .7.1 1 3.6 15.9 45.5 20.9 59.6 22.3 6.6.7 13.2 1.1 19.7 1.5.3 0 .6 0 .9 0 1.7 0 1.7-2.4 0-2.4-1 0-2-.2-3.1-.3-17-1.6-34.2-4-50.4-9.8-3.8-1.3-7.5-2.9-10.9-5.1-2.2-1.4-4.4-2.9-5.9-5.1-.2-.3-.3-.6-.5-.9 0-.1 0-.3-.1-.4v-1.4z'/%3E%3C/svg%3E">
+
 <style>
   :root {
     --bg: #0a0c13;
@@ -314,32 +316,68 @@
   }
   @keyframes ar-in { from { opacity: 0; transform: translateY(6px); } }
 </style>
-<link rel="stylesheet" href="wayfind.css">
+
+<link rel="stylesheet" href="wayfind.css?v=7">
+<link rel="stylesheet" href="receipt.css?v=7">
+<script src="receipt.js?v=7"></script>
+<script>if (!window.dtSlip) document.documentElement.classList.add("no-slip");</script>
 </head>
-<body>
+<body data-page="radar">
+<header><a href="https://deftools.xyz/">deftools</a></header>
 <div class="wrap">
 
-<header>
-  <svg class="logo" viewBox="0 0 128 128" aria-hidden="true">
-    <path fill="#0c0d1d" d="M29.5,54.6s0-.1,0-.1c1.4-5.5,11.8-11.2,16.7-13.8,14.7-7,30.5-11.3,46.3-14.7,3.6-.8,7.3-1.5,11-2.1,6.7-1.5,3.2-9.7-2.9-7.6-6.5,1.1-12.9,2.5-19.3,4-14.8,3.7-29.6,8.1-43.1,15.4-6.9,3.9-15.6,9.2-17.5,17.4,0,.4-.2.9-.1,1.4v1c0,.3,0,.7.1,1,3.6,15.9,45.5,20.9,59.6,22.3,6.6.8,13.3,1.1,19.9,1.5,2,.6,3.1-2,.8-2.3-1,0-2-.2-3.1-.3,0,0-.2,0-.2,0,0,0-.2,0-.2,0,0,0-.2,0-.3,0-17-1.6-34.2-4-50.4-9.8-3.8-1.3-7.5-2.9-10.9-5.1-2.2-1.4-4.4-2.9-5.9-5.1-.2-.3-.3-.6-.5-.9,0,0,0,0,0,0,0-.1,0-.3-.1-.4,0,0,0-.1,0-.2v-1.2c0,0,0-.1,0-.2Z"/>
-    <path fill="#0433ff" d="M29.5,62.6s0-.1,0-.1c1.4-5.5,11.8-11.2,16.7-13.8,14.7-7,30.5-11.3,46.3-14.7,3.6-.8,7.3-1.5,11-2.1,6.7-1.5,3.2-9.7-2.9-7.6-6.5,1.1-12.9,2.5-19.3,4-14.8,3.7-29.6,8.1-43.1,15.4-6.9,3.9-15.6,9.2-17.5,17.4,0,.4-.2.9-.1,1.4v1c0,.3,0,.7.1,1,3.6,15.9,45.5,20.9,59.6,22.3,6.6.8,13.3,1.1,19.9,1.5,2,.6,3.1-2,.8-2.3-1,0-2-.2-3.1-.3,0,0-.2,0-.2,0,0,0-.2,0-.2,0,0,0-.2,0-.3,0-17-1.6-34.2-4-50.4-9.8-3.8-1.3-7.5-2.9-10.9-5.1-2.2-1.4-4.4-2.9-5.9-5.1-.2-.3-.3-.6-.5-.9,0,0,0,0,0,0,0-.1,0-.3-.1-.4,0,0,0-.1,0-.2v-1.2c0,0,0-.1,0-.2Z"/>
-    <path fill="#9cadff" d="M29.5,70.5s0-.1,0-.1c1.4-5.5,11.8-11.2,16.7-13.8,14.7-7,30.5-11.3,46.3-14.7,3.6-.8,7.3-1.5,11-2.1,6.7-1.5,3.2-9.7-2.9-7.6-6.5,1.1-12.9,2.5-19.3,4-14.8,3.7-29.6,8.1-43.1,15.4-6.9,3.9-15.6,9.2-17.5,17.4,0,.4-.2.9-.1,1.4v1c0,.3,0,.7.1,1,3.6,15.9,45.5,20.9,59.6,22.3,6.6.8,13.3,1.1,19.9,1.5,2,.6,3.1-2,.8-2.3-1,0-2-.2-3.1-.3,0,0-.2,0-.2,0,0,0-.2,0-.2,0,0,0-.2,0-.3,0-17-1.6-34.2-4-50.4-9.8-3.8-1.3-7.5-2.9-10.9-5.1-2.2-1.4-4.4-2.9-5.9-5.1-.2-.3-.3-.6-.5-.9,0,0,0,0,0,0,0-.1,0-.3-.1-.4,0,0,0-.1,0-.2v-1.2c0,0,0-.1,0-.2Z"/>
-    <path fill="#f5f3e6" d="M29.5,78.4s0-.1,0-.1c1.4-5.5,11.8-11.2,16.7-13.8,14.7-7,30.5-11.3,46.3-14.7,3.6-.8,7.3-1.5,11-2.1,6.7-1.5,3.2-9.7-2.9-7.6-6.5,1.1-12.9,2.5-19.3,4-14.8,3.7-29.6,8.1-43.1,15.4-6.9,3.9-15.6,9.2-17.5,17.4,0,.4-.2.9-.1,1.4v1c0,.3,0,.7.1,1,3.6,15.9,45.5,20.9,59.6,22.3,6.6.7,13.2,1.1,19.7,1.5.3,0,.6,0,.9,0,1.7,0,1.7-2.4,0-2.4-1,0-2-.2-3.1-.3,0,0-.2,0-.2,0,0,0-.2,0-.2,0,0,0-.2,0-.3,0-17-1.6-34.2-4-50.4-9.8-3.8-1.3-7.5-2.9-10.9-5.1-2.2-1.4-4.4-2.9-5.9-5.1-.2-.3-.3-.6-.5-.9,0,0,0,0,0,0,0-.1,0-.3-.1-.4,0,0,0-.1,0-.2v-1.2c0,0,0-.1,0-.2Z"/>
-    <path fill="#ff1100" d="M29.5,86.4s0-.1,0-.1c1.4-5.5,11.8-11.2,16.7-13.8,14.7-7,30.5-11.3,46.3-14.7,3.6-.8,7.3-1.5,11-2.1,6.7-1.5,3.2-9.7-2.9-7.6-6.5,1.1-12.9,2.5-19.3,4-14.8,3.7-29.6,8.1-43.1,15.4-6.9,3.9-15.6,9.2-17.5,17.4,0,.4-.2.9-.1,1.4v1c0,.3,0,.7.1,1,3.6,15.9,45.5,20.9,59.6,22.3,6.6.7,13.2,1.1,19.7,1.5.3,0,.6,0,.9,0,1.7,0,1.7-2.4,0-2.4-1,0-2-.2-3.1-.3,0,0-.2,0-.2,0,0,0-.2,0-.2,0,0,0-.2,0-.3,0-17-1.6-34.2-4-50.4-9.8-3.8-1.3-7.5-2.9-10.9-5.1-2.2-1.4-4.4-2.9-5.9-5.1-.2-.3-.3-.6-.5-.9,0,0,0,0,0,0,0-.1,0-.3-.1-.4,0,0,0-.1,0-.2v-1.2c0,0,0-.1,0-.2Z"/>
-  </svg>
-  <div>
-    <h1>Aero Vote Radar</h1>
-    <p class="sub">Where your sAERO earns the most on Aero.<br>
-      Enter how much you hold and see what each pool pays you per day, after your own stake dilutes it.</p>
+<div class="worktop">
+  <div class="drawing" aria-hidden="true"><svg class="dial" viewBox="-300 -300 600 600" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <pattern id="draftGrid" patternUnits="userSpaceOnUse" width="24" height="24"><path d="M24 0H0v24" stroke="white" opacity=".19"/></pattern>
+  <pattern id="draftTone" patternUnits="userSpaceOnUse" width="4" height="4"><circle cx="1" cy="1" r=".78" fill="white"/></pattern>
+  <linearGradient id="blueprint" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#246dff"/><stop offset=".54" stop-color="#134cf9"/><stop offset="1" stop-color="#062cb4"/></linearGradient>
+  <linearGradient id="radialArm" x1=".12" y1="0" x2=".5" y2="1"><stop stop-color="#a6ffff" stop-opacity=".9"/><stop offset=".57" stop-color="#8ee9ff" stop-opacity=".14"/><stop offset="1" stop-color="#7eccff" stop-opacity="0"/></linearGradient>
+  <g id="ping"><circle r="4" fill="currentColor"/><circle r="8" stroke="currentColor" stroke-width="1.4" opacity=".55"/><circle r="12" stroke="currentColor" stroke-width=".8" opacity=".4"/></g>
+  <path id="cal" d="M-5 0H5M0-5V5" stroke="currentColor" stroke-width="1.4"/>
+ </defs>
+ <g stroke="currentColor">
+  <circle r="281.5" stroke-width=".85" opacity=".26"/>
+  <circle r="273.5" stroke-width="3" stroke-dasharray="1 6" opacity=".35"/>
+  <circle r="249" stroke-width="1" opacity=".5"/>
+  <circle r="242" stroke-width="7.5" pathLength="360" stroke-dasharray=".18 1.82" opacity=".6"/>
+  <circle r="242" stroke-width="13" pathLength="360" stroke-dasharray=".46 14.54"/>
+ </g>
+ <circle r="228" fill="url(#blueprint)"/>
+ <circle r="228" fill="url(#draftGrid)"/>
+ <g stroke="white" stroke-width=".95" opacity=".47">
+  <circle r="218" stroke-width="1"/>
+  <circle r="205" stroke-width="6" pathLength="360" stroke-dasharray=".23 1.77"/>
+  <circle r="185"/><circle r="151"/><circle r="118"/><circle r="76"/>
+  <path d="M-218 0H218 M0 -218V218M-154 -154 154 154M-154 154 154 -154M-201 84 201 -84M-201 -84 201 84" stroke-dasharray="4 5"/>
+ </g>
+ <g transform="rotate(-10)">
+  <path d="M0 0 -166 -156a228 228 0 0 0 -56 208Z" fill="url(#radialArm)"/>
+  <path d="M0 0 -166 -156a228 228 0 0 0 -56 208Z" fill="url(#draftTone)" opacity=".21"/>
+  <path d="M0 0 -167 -157" stroke="#c4ffff" stroke-width="2"/>
+ </g>
+ <g color="#b2fffe"><use href="#ping" x="-174" y="-81"/><use href="#ping" x="127" y="140"/><use href="#ping" x="115" y="-149"/></g>
+ <g color="#fff"><use href="#cal" x="-194" y="44"/><use href="#cal" x="-112" y="159"/><use href="#cal" x="146" y="52"/><use href="#cal" x="73" y="-179"/></g>
+ <use href="#cal" x="-254" y="104"/><use href="#cal" x="-245" y="-118"/>
+ <g fill="currentColor"><circle cx="-186" cy="166" r="3.7"/><circle cx="-241" cy="-60" r="3"/><circle cx="138" cy="-208" r="4"/></g>
+</svg></div>
+  <div class="working">
+    <div class="worktag"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9m0 9 8-8m-3 8a5 5 0 1 1-5-5"/></svg>Aero · sAERO rewards</div>
+    <h1 >Aero <span>Radar</span></h1>
+    <div class="dt-description">Enter your stake to compare pools. Each estimate includes how your own sAERO changes the payout.</div>
+    <div class="dt-field"><label>Your sAERO
+<input id="arAmount" type="number" min="0" step="any" value="10000" inputmode="decimal"></label>
+<a class="dt-cta" href="#arTable">Compare pools ↓</a></div>
+<div class="dt-options"><a href="#arRecord">Track record</a> · <a href="#arAddr">Wallet lookup</a> · <a href="#guide">Guide</a></div>
+<p id="arMeta" class="meta">Loading the latest scan…</p>
   </div>
-</header>
+  <aside class="workpaper" aria-label="Summary"><div class="ticket" id="toolSlip" role="status" aria-atomic="true"></div></aside>
+</div>
 
 <!-- Aero (sAERO) ranking, read from data/v3.json (src/v3-cli.ts, every scheduled
      scan). Hidden until the scan reports the Base contracts live. -->
 <section id="aeroRadar" hidden>
-  <p class="meta" id="arMeta"></p>
   <div class="ar-hero">
-    <label class="ar-hero-q" for="arAmount">If you hold <input id="arAmount" type="number" min="0" step="any" value="10000" inputmode="decimal"> sAERO</label>
     <div class="ar-hero-a" id="arAnswerText"></div>
     <a class="primary" href="https://app.aero.xyz/markets/allocate" target="_blank" rel="noreferrer">Allocate on Aero</a>
   </div>
@@ -990,12 +1028,27 @@ function arCountTo(el, to) {
   arPaysRaf = requestAnimationFrame(step);
 }
 
+const fromHome = Number(new URLSearchParams(location.search).get('amount'));
+if (fromHome > 0 && fromHome <= Number.MAX_SAFE_INTEGER) arEl('arAmount').value = String(fromHome);
+function waitingForScan(message) {
+  arEl('arMeta').textContent = message;
+  window.dtSlip?.('Aero Radar','sAERO',[['Daily estimate','—'],['47h after fees','—']],[['Scan',message]],'Reload','./','No estimate available');
+}
+waitingForScan('Loading the latest scan…');
 function arRender() {
   if (!arData) return;
   const amount = Math.max(0, parseFloat(arEl("arAmount").value) || 0);
   const pools = arPools(amount);
   const { split, steady: steadySplit } = arSteadySplit(amount);
   const splitPays = split.reduce((a, s) => a + s.perDay, 0);
+  const chains = [...new Set(split.map(x=>arChainOf(x.g)))];
+  const cost = chains.reduce((sum,c)=>sum+arMoveCost(c),0);
+  const detail = split.map(x=>[arName(x.g)+(chains.length>1?' · '+(AR_CHAIN_NAMES[arChainOf(x.g)]||arChainOf(x.g)):''),Math.round(x.share*100)+'%']);
+  if(split.length)detail.push(['Est. move-in fee',cost>0?usd(cost):'Gas only']);
+  else detail.push(['Split',amount?'No eligible pool':'Enter an amount']);
+  window.dtSlip?.(steadySplit?'Steady split':'Pool split',chains.map(c=>AR_CHAIN_NAMES[c]||c).join(' · '),
+    [['Est. per day',split.length?usd(splitPays):'—'],['47h after fees',split.length?usd(splitPays*AR_HOLD_DAYS-cost):'—']],
+    detail,'Compare pools ↓','#arTable','Scan · '+new Date(arData.checkedAt).toUTCString());
   arEl("arBest").textContent = pools.length && amount > 0 ? usd(pools[0].mine) : "—";
   // The answer in one sentence at the top, so a first visit doesn't have to read the table for it.
   const answer = arEl("arAnswerText");
@@ -1374,7 +1427,7 @@ function arRenderPace(p) {
 fetch("data/v3.json", { cache: "no-cache" })
   .then((r) => (r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status))))
   .then((data) => {
-    if (data.status !== "live" || !data.gauges.length) return;
+    if (data.status !== "live" || !data.gauges.length) return waitingForScan("No scan available");
     arData = data;
     arRenderPace(data.pace);
     const ago = Math.max(0, Math.round((Date.now() - Date.parse(data.checkedAt)) / 3600000));
@@ -1388,17 +1441,20 @@ fetch("data/v3.json", { cache: "no-cache" })
     arEl("aeroRadar").hidden = false;
     arRender();
     // The section is hidden until the scan loads, so the browser can't jump to #guide on its own.
-    if (location.hash === "#guide") arEl("guide").scrollIntoView();
+    if (['#guide','#arTable','#arAddr'].includes(location.hash)) arEl(location.hash.slice(1)).scrollIntoView();
     fetch("data/v3-history.json", { cache: "no-cache" })
       .then((r) => (r.ok ? r.json() : null))
-      .then((h) => { if (h) arRenderRecord(h); })
+      .then((h) => {
+        if (h) arRenderRecord(h);
+        if(location.hash==='#arRecord') arEl('arRecord').scrollIntoView();
+      })
       .catch(() => {});
     return fetch("data/top-allocators.json", { cache: "no-cache" })
       .then((r) => (r.ok ? r.json() : null))
       .then((top) => { arTop = top; arRender(); })
       .catch(() => {});
   })
-  .catch(() => {});
+  .catch(() => { if (!arData) waitingForScan("Scan unavailable. Please retry."); });
 </script>
 <!-- Cloudflare Web Analytics: page views only, no cookies (same site token as deftools.xyz; shows up under host aero.deftools.xyz) --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d66a3ce27f4e4b47bb1eb31a0e5fa912"}'></script>
 <script src="https://deftools.xyz/support.js"></script>

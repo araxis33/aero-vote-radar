@@ -1,0 +1,150 @@
+body{font:16px/1.48 var(--font-board);color:var(--text);background:var(--bg)}
+body>.wrap,body>main.wrap,body>div.wrap{width:var(--dt-width);max-width:none;padding-inline:0;margin-inline:auto}
+body [id]{scroll-margin-top:4px}
+.worktop{
+ display:grid;grid-template-columns:minmax(0,52%) minmax(0,42%);justify-content:space-between;align-items:center;position:relative;isolation:isolate;overflow:hidden;
+ min-height:392px;padding:35px 4.1%;border-radius:22px;border:1px solid var(--border);background:var(--hero-stock);margin:27px 0 30px;color:var(--text)
+}
+.worktop:before{content:"";position:absolute;z-index:-2;inset:0;background:linear-gradient(90deg,var(--grid-ink) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(var(--grid-ink) 1px,transparent 1px) 0 0/24px 24px;mask-image:linear-gradient(105deg,#0005,#000)}
+.drawing{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.drawing .dial{width:67%;height:auto;position:absolute;left:81%;top:51%;transform:translate(-50%,-50%);color:var(--ink);mask-image:linear-gradient(90deg,transparent 1%,#000 14%)}
+.working{min-width:0;text-align:left}
+.working .worktag,.slipTitle,.slipRow,.workpaper .tear,.dt-field,.dt-market-title{display:flex;align-items:center}
+.working .worktag{gap:8px;font:13px var(--mono);letter-spacing:-.025em;color:var(--label)}
+.worktag svg{width:21px;height:21px;color:var(--blue-text)}
+.working h1,.dt-market-title h1{font:700 clamp(47px,5.2vw,72px)/1.04 Outfit,sans-serif;letter-spacing:-.052em;margin:12px 0 13px;text-transform:none;color:var(--text);text-align:left}
+.working h1 span,.dt-market-title h1 span{color:var(--blue-text)}
+[data-page=navigator] .working h1,[data-page=directory] .working h1,[data-page=contract] .working h1{font-size:clamp(38px,4.3vw,60px)}
+.worktop .working p,.dt-description,.dt-market-title p{margin:0 0 17px;color:var(--label);max-width:460px;font:400 17px/1.46 var(--font-board);text-wrap:pretty}
+.working p:empty,.working .dt-description:empty{display:none}
+.working button,.working input,.working select,.dt-cta{font-family:var(--font-board);min-width:0}
+.working input:not([type=checkbox],[type=radio]){background:var(--control);color:var(--text);height:51px;padding-inline:14px;border:1px solid var(--rule);border-radius:11px;font-size:16px;flex:1;min-width:0;max-width:100%;box-sizing:border-box}
+.working .dt-field,.working form,.working .thesis-row{display:flex;gap:9px;align-items:end;margin:0;max-width:530px}
+.dt-field>label{flex:1;min-width:0;display:grid;gap:7px;font-size:14px;font-weight:bold}
+.working .dt-cta,.working #go,.working #heroGo,.working #check,.working #hero-connect{gap:10px;display:inline-flex;align-items:center;background:var(--blue);color:white;height:51px;justify-content:center;border-radius:11px;padding:0 20px;font-size:15px;font-weight:700;box-shadow:0 3px 8px #103dab14;text-decoration:none;border:0;cursor:pointer}
+.working .dt-cta:hover,.working button:is(#go,#heroGo,#check,#hero-connect):enabled:hover{background:#063bd7}
+.working .dt-options,.working .samples{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:12px 0 0;font-size:13px}
+.working .dt-options button,.working .samples button,.working .chips button{padding:7px 11px;margin:0;background:var(--control);border-radius:8px;border:1px solid var(--border);color:var(--label);cursor:pointer;font-size:13px;line-height:1.25;font-weight:700}
+.working :is(.dt-options,.samples,.chips) button:is(:hover,[aria-pressed=true]){border-color:var(--blue-text);color:var(--blue-text)}
+.working .dt-options a,.working .text-link,.dt-market-title a{font-weight:700;text-decoration:none;color:var(--blue-text)}
+.working :is(input,select,button,a):focus-visible,.dt-head :focus-visible{outline:3px solid var(--blue-text);outline-offset:2px}
+.working .dt-label{font-weight:700;font-size:14px;margin-bottom:6px;display:block}
+.working .dt-error{font-size:14px;color:var(--red);margin-top:7px}
+.workpaper{width:100%;max-width:372px;justify-self:center;filter:drop-shadow(0 1px 3px #0c24581a) drop-shadow(2px 14px 14px #08184034);text-align:left}
+.workpaper .ticket{padding:22px 25px 24px;background:var(--card);--dash:-25px;overflow:hidden;border-radius:10px 10px 0 0;mask:linear-gradient(#fff 0 0) top/100% calc(100% - 6px) no-repeat,conic-gradient(from 135deg at 50% 0,transparent 90deg,#000 0) center bottom/12px 6.3px repeat-x;font:400 15px/1.4 var(--font-board)}
+.slipTitle{gap:8px;line-height:1.2;flex-wrap:wrap}
+.slipTitle .dt-mark{width:19px;height:22px;color:var(--blue-text)}
+.slipTitle b{font-size:17px;letter-spacing:-.02em;overflow-wrap:anywhere}.slipTitle small{margin-left:auto;color:var(--muted);text-align:right;font:12px var(--mono)}
+.figures{display:flex;justify-content:space-between;gap:8px;margin:20px 0 16px}
+.figures div{min-width:0}.figures div+div{text-align:right;color:var(--blue-text)}.figures small{font-size:13px;color:var(--muted)}
+.figures strong{display:block;letter-spacing:-.05em;font-size:clamp(31px,2.8vw,39px);line-height:1.13;margin-top:4px;overflow-wrap:anywhere}
+.figures strong.small{font-size:clamp(20px,2.1vw,30px)}.figures strong.tiny{font-size:19px}.figures.solo strong{color:var(--blue-text)}
+.slipRows{border-top:1px solid var(--border);padding-top:8px}
+.slipRow{justify-content:space-between;gap:10px;padding:5px 0;font-size:14px}
+.slipRow b{font:700 13px var(--mono);text-align:right;overflow-wrap:anywhere}
+.slipRow span{min-width:0;overflow-wrap:anywhere}
+.workpaper .tear{margin:11px var(--dash) 0;padding:12px calc(-1 * var(--dash)) 0;color:var(--muted);font-size:13px;gap:6px;border-top:1px dashed var(--rule);justify-content:space-between}
+.workpaper .stripe{width:62px;flex:none;height:16px;opacity:.73;background:repeating-linear-gradient(to right,currentColor 0 2px,transparent 2px 4px,currentColor 4px 5px,transparent 5px 7px,currentColor 7px 10px,transparent 10px 14px)}
+.workpaper .tear a{font-size:13px;text-decoration:none;color:var(--blue-text);font-weight:700}
+.workpaper .tear a:hover{text-decoration:underline}
+.workpaper .dt-stamp{margin-top:5px;font:11px/1.4 var(--mono);color:var(--muted);overflow-wrap:anywhere}
+.dt-market-title{justify-content:space-between;margin-top:34px;padding:27px 38px;border:1px solid var(--border);border-radius:20px;background:linear-gradient(90deg,var(--grid-ink) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(var(--grid-ink) 1px,transparent 1px) 0 0/24px 24px,var(--hero-stock)}
+.dt-market-title p,.dt-market-title h1{margin:0 0 6px}
+.dt-market-title a{flex:none}
+body[data-page=markets] .wrap-boards{width:var(--dt-width);max-width:none}
+#trending .trend-col,#grid .card,.x-card{border:1px solid var(--border);border-radius:15px;background:var(--card)}
+#trending .buy-btn,.wal-open,#grid .visit{border-radius:8px}
+#trending .trend-price{font-family:var(--mono);font-weight:400}
+#trending .trend-row{border-color:var(--border)}
+#trending .section-head{gap:24px}
+#directory .chip,.working .netbtn{border-radius:8px}
+body .worktop+.session{margin-top:0}
+body[data-page=stock] #tbl .row.open,body[data-page=stock] #tbl .row:hover{background:var(--blue-soft)}
+#tbl .row{cursor:pointer}
+#tbl .row .sym{color:var(--blue-text)}
+#tbl .row .go{border-radius:8px}
+#tbl .row .go .chev{font-size:20px}
+#tbl .row .go{font:700 13px var(--font-board)}
+#tbl td,#tbl th{border-color:var(--border)}
+#tbl .detail input{min-width:0;max-width:100%}
+#foot-log{overflow-wrap:anywhere;white-space:normal;word-break:break-all}
+[data-page="stock"] .dt-table{max-width:100%;overflow-x:auto}
+[data-page="stock"] .dt-table #tbl{width:100%;margin-top:0}
+[data-page=kit] #dtKit{background:var(--control);font-size:16px;padding:0 9px;border-radius:10px;height:50px;border:1px solid var(--rule);flex:1}
+[data-page=token] .working #samples{margin:11px 0}
+[data-page=token] .working #quota{padding:10px 12px;font-size:14px}
+[data-page=token] #t-sub{font-size:15px;color:var(--muted)}
+[data-page=token] .dt-more{margin:18px 0}
+[data-page=token] .dt-more summary{cursor:pointer;font-weight:700}
+[data-page=radar] .working #arMeta{display:block}
+[data-page=radar] .working #arMeta .dot{display:inline-block;margin-right:6px}
+[data-page=radar] .working #arMeta strong{margin:0}
+.working #quota,.working .stamp,.working #stamp,.working .asof,.working p.status,.working p.small{font-size:13px;margin:10px 0 0;line-height:1.42;max-width:100%;overflow-wrap:anywhere}
+.working .quota{float:none;text-align:left}
+.working .chips{display:flex;flex-wrap:wrap;gap:6px}
+.working .netbar{margin-top:10px}
+[data-page=radar] .wrap{padding-top:0}
+[data-page=radar] .ar-hero{background:var(--card);padding:20px;border:1px solid var(--border);border-radius:13px}
+[data-page=radar] .ar-hero .ar-hero-pay{font-size:21px}
+[data-page=radar] .ar-hero .ar-hero-a{font-size:17px}
+[data-page=radar] .working #arMeta{font-size:13px;margin-top:15px}
+[data-page=radar] #arAmount{width:100%}
+[data-page=radar] .scroll{border-radius:12px}
+body[data-page=guard] .facts,body[data-page=shield] .facts{margin:0 0 16px;flex-wrap:wrap}
+body[data-page=guard] .working .row{flex-wrap:wrap}
+body[data-page=guard] .working .row a{flex-basis:100%}
+.working button:disabled{cursor:not-allowed;opacity:.62}
+@media(max-width:1130px){
+ .worktop{padding:28px 3.2%;grid-template-columns:minmax(0,50%) minmax(0,45%)}
+ .worktop .working p,.dt-description{font-size:16px}
+ .working h1{font-size:5vw}
+ .drawing .dial{width:80%}
+ .working .dt-cta,.working #go,.working #check{padding-inline:14px}
+ .workpaper .ticket{padding:19px 18px 24px;--dash:-18px}
+ .figures strong{font-size:28px}
+}
+@media(max-width:980px){
+ .drawing{mask-image:linear-gradient(90deg,transparent 47%,black 55%)}
+ .worktop .working p,.dt-description{font-size:15px}
+ .workpaper .ticket{padding:17px 16px 21px;--dash:-16px}
+ .figures strong{font-size:25px}
+ .working .dt-cta,.working #go,.working #check{padding-inline:12px}
+ .slipRow b{font-size:12px}
+}
+@media(max-width:760px){
+ .worktop{display:block;margin:15px 0 22px;padding:21px 18px 18px;border-radius:17px}
+ .drawing{mask:none}.drawing .dial{width:min(62%,260px);top:-20px;left:104%}
+ .working .worktag{font-size:11px;gap:5px;max-width:82%;flex-wrap:wrap}
+ .working .worktag svg{width:18px;height:18px}
+ .working h1,.dt-market-title h1{font-size:clamp(34px,10vw,48px);margin:12px 0}
+ [data-page=navigator] .working h1,[data-page=directory] .working h1,[data-page=contract] .working h1{font-size:clamp(26px,7.5vw,41px)}
+ .working .dt-field,.working form,.working .thesis-row{gap:7px;max-width:none}
+ .working input:not([type=checkbox],[type=radio]),.working .dt-cta,.working #go,.working #check{height:45px;font-size:15px;padding-inline:10px}
+ .working input:not([type=checkbox],[type=radio]){font-size:16px}
+ .workpaper{margin:20px auto 0;max-width:415px}
+ .workpaper .ticket{padding:17px 18px 22px;--dash:-18px}
+ .figures strong{font-size:29px}
+ .slipTitle b{font-size:16px}
+ .dt-market-title{padding:15px;display:block;margin-top:16px}
+ .dt-market-title p{font-size:15px}
+ #trending .section-head{flex-wrap:wrap;gap:8px}
+ #tbl{table-layout:fixed;max-width:100%}
+ #tbl td.num,#tbl th,#tbl .sym{white-space:normal}
+ body[data-page=stock] #weekend{overflow-x:auto}
+ #tbl th,#tbl td,#tbl td.num{font-size:clamp(11px,3.2vw,14px);padding:10px 3px;letter-spacing:-.025em;overflow-wrap:anywhere}
+ #tbl th{text-transform:none;white-space:normal}
+ #tbl th:first-child{width:25%}#tbl th:nth-child(2){width:22%}
+ #tbl th:nth-child(4){width:18%}#tbl th:nth-child(5){width:24%}
+ #tbl th:last-child{width:11%}
+ #tbl .go{font-size:20px;justify-content:center;width:100%;min-width:28px;padding:0}
+ #tbl .go .lbl-s,#tbl .go .lbl{display:none}
+ #tbl .co{font-size:12px;line-height:1.25;margin-top:3px}
+ #tbl .detail td{padding:6px 0 16px;font-size:15px}
+ #tbl .detail .grid{grid-template-columns:minmax(0,1fr);padding:0;gap:8px}
+ #tbl .detail .box{padding:12px}
+ #tbl .detail .box h3{font-size:17px}
+ #tbl .detail .box input{font-size:16px}
+ #tbl .detail .tag{white-space:normal}
+}
+@media(max-width:385px){.worktop{padding-inline:12px}.figures strong{font-size:24px}.figures strong.small{font-size:20px}.slipRow{font-size:13px}.working #go{font-size:13px;padding:0 8px}}
+.no-slip .workpaper{display:none}
