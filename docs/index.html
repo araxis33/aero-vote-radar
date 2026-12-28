@@ -570,7 +570,11 @@ const usd = (n) => {
 const num = (n, d) => n.toLocaleString("en-US", { maximumFractionDigits: d === undefined ? 0 : d });
 // Fee to move sAERO from Base into a pool on this network (data/v3.json moveCostUsd,
 // src/moveCost.ts): 0 on Base (gas only), null when the scan had no figure.
-const arMoveCost = (chain) => chain === "base" ? 0 : (arData.moveCostUsd && arData.moveCostUsd[chain] ? arData.moveCostUsd[chain].usd : null);
+const arMoveCost = (chain) => {
+  if (chain === "base") return 0;
+  const fee = arData.moveCostUsd?.[chain]?.usd;
+  return Number.isFinite(fee) && fee > 0 ? fee : null;
+};
 // How long `perDay` takes to earn back `cost`.
 const arPayback = (cost, perDay) => {
   if (!(perDay > 0)) return "";
@@ -1035,6 +1039,14 @@ function waitingForScan(message) {
   window.dtSlip?.('Aero Radar','sAERO',[['Daily estimate','—'],['47h after fees','—']],[['Scan',message]],'Reload','./','No estimate available');
 }
 waitingForScan('Loading the latest scan…');
+function arNoSplit(amount, pools) {
+  if (!amount) return ["Enter an amount", "Type how much sAERO you have."];
+  if (!pools.length) return ["No matching pools", "No paying pools meet the 100,000 sAERO minimum for this selection."];
+  if (pools.every(({ g }) => arMoveCost(arChainOf(g)) === null)) {
+    return ["Move fee unknown", "Pools are paying, but the move fee is unavailable. The table shows earnings before fees."];
+  }
+  return ["Fee exceeds return", "At this amount, estimated earnings over 47 h don’t cover the move fee. See daily earnings before fees below."];
+}
 function arRender() {
   if (!arData) return;
   const amount = Math.max(0, parseFloat(arEl("arAmount").value) || 0);
@@ -1044,8 +1056,10 @@ function arRender() {
   const chains = [...new Set(split.map(x=>arChainOf(x.g)))];
   const cost = chains.reduce((sum,c)=>sum+arMoveCost(c),0);
   const detail = split.map(x=>[arName(x.g)+(chains.length>1?' · '+(AR_CHAIN_NAMES[arChainOf(x.g)]||arChainOf(x.g)):''),Math.round(x.share*100)+'%']);
+  const empty = split.length ? null : arNoSplit(amount, pools);
+  arEl("arCopy").disabled = !split.length;
   if(split.length)detail.push(['Est. move-in fee',cost>0?usd(cost):'Gas only']);
-  else detail.push(['Split',amount?'No eligible pool':'Enter an amount']);
+  else detail.push(['Split',empty[0]]);
   window.dtSlip?.(steadySplit?'Steady split':'Pool split',chains.map(c=>AR_CHAIN_NAMES[c]||c).join(' · '),
     [['Est. per day',split.length?usd(splitPays):'—'],['47h after fees',split.length?usd(splitPays*AR_HOLD_DAYS-cost):'—']],
     detail,'Compare pools ↓','#arTable','Scan · '+new Date(arData.checkedAt).toUTCString());
@@ -1086,7 +1100,7 @@ function arRender() {
     }
   } else {
     arPaysNow = null;
-    answer.textContent = amount > 0 ? "No pool is paying right now." : "Type how much sAERO you have.";
+    answer.textContent = empty[1];
   }
 
   const shares = new Map(split.map((s) => [s.g, s]));
@@ -1102,7 +1116,7 @@ function arRender() {
     arCell(tr, usd(mine), s ? "ar-mine" : "");
     const cost = arMoveCost(arChainOf(g));
     const back = cost ? arPayback(cost, mine) : "";
-    arCell(tr, cost === null ? "—" : cost === 0 ? "gas only" : "$" + cost.toFixed(2) + (back ? " · " + back : ""));
+    arCell(tr, cost === null ? "Fee unknown" : cost === 0 ? "gas only" : "$" + cost.toFixed(2) + (back ? " · " + back : ""));
     arCell(tr, g.feesUsdPerDay > 0 ? usd(g.feesUsdPerDay) : "$0");
     arCell(tr, g.incentivesUsdPerDay > 0 ? usd(g.incentivesUsdPerDay) : "$0");
     arCell(tr, num(g.weight));

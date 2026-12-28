@@ -1,8 +1,40 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { encodeFunctionData, parseAbi } from "viem";
 import { readMoveCosts, summarizeMoveCosts, ROOT_VOTER, MOVE_COST_HOURS, type MoveCostClient } from "../src/moveCost.js";
 
 const eth = (x: number) => BigInt(Math.round(x * 1e6)) * 10n ** 12n;
+
+test("readMoveCosts: fill sparse networks from verified allocate amounts, once per transaction and destination", async () => {
+  const abi = parseAbi(["function allocate(uint256,(uint256,uint128,uint256,uint256)[],(uint256,uint256,uint256,(address,uint128,bytes)[])[],address) payable"]);
+  const input = encodeFunctionData({
+    abi, functionName: "allocate",
+    args: [1n, [[1n, 1n, 1n, eth(0.0001)]],
+      [[1n, 1n, eth(0.0003), [[ROOT_VOTER, 1n, "0x"]]], [5042n, 1n, eth(0.0002), []], [10n, 1n, eth(0.0009), []]], ROOT_VOTER],
+  });
+  const multi = { to: ROOT_VOTER, input, value: eth(0.0015) };
+  const txs = [
+    ...[0.0001, 0.0002, 0.0003].map((n) => ({ ids: [10], tx: { value: eth(n) } })),
+    { ids: [1], tx: { value: eth(0.0005) } },
+    { ids: [5042], tx: { value: eth(0.0001) } },
+    ...[multi, multi, { ...multi, value: 1n }, { ...multi, input: "0xdeadbeef" },
+      { ...multi, to: "0x0000000000000000000000000000000000000001" }, { ...multi, value: 0n }]
+      .map((tx) => ({ ids: [1, 1, 5042, 10, 8453], tx })),
+  ];
+  const c = {
+    getBlockNumber: async () => 100n,
+    getBlock: async () => ({ timestamp: 1_000_000n }),
+    request: async () => txs.flatMap(({ ids }, i) => ids.map((id) => ({
+      transactionHash: "0x" + i.toString(16), blockNumber: "0x1", topics: ["0x0", "0x0", "0x" + id.toString(16)],
+    }))),
+    getTransaction: async ({ hash }: { hash: string }) => txs[Number(hash)].tx,
+  } as unknown as MoveCostClient;
+  const read = () => readMoveCosts(c, 2000, new Date(1_000_100 * 1000));
+  const optimism = { usd: 0.4, samples: 3 };
+  assert.deepEqual(await read(), { optimism, ethereum: { usd: 0.8, samples: 3 }, arc: { usd: 0.4, samples: 3 } });
+  txs.splice(5, 1);
+  assert.deepEqual(await read(), { optimism });
+});
 
 test("summarizeMoveCosts: median per network in USD, single-network paid moves only", () => {
   const out = summarizeMoveCosts(

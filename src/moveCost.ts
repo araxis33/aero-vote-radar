@@ -1,10 +1,11 @@
+import { decodeFunctionData, parseAbi } from "viem";
 import { firstBlockAtOrAfter } from "./v3.js";
 
 /**
  * What it costs to point sAERO at a pool on each network, measured from what
  * people actually paid. Allocating from Base to another network goes through
- * Aero's RootVoter on Base, which sends one cross-chain message per network;
- * the message fee is the transaction's ETH value (measured 16.11.2026: OP
+ * Aero's RootVoter on Base. For single-network moves the combined message
+ * fees are the transaction's ETH value (measured 16.11.2026: OP
  * ~$0.70, Arbitrum ~$0.55, Ethereum ~$1.73 at ETH $1,796). Allocations that show
  * $0 there were sent by smart wallets (ERC-4337 EntryPoint) or relays, which pay
  * the fee from inside the call: they are not free, so they are left out.
@@ -23,7 +24,7 @@ export const NETWORK_BY_CHAIN_ID: Record<number, string> = {
   4663: "robinhood",
   5042: "arc",
 };
-// 6 h left Ethereum and Ink under MOVE_COST_MIN_SAMPLES (16.11.2026); a day of moves covers every network.
+// Keep the same time window even on networks with few single-network moves.
 export const MOVE_COST_HOURS = 24;
 /** Fewer paid moves than this to a network in the window and its cost is left out rather than guessed. */
 export const MOVE_COST_MIN_SAMPLES = 3;
@@ -38,9 +39,8 @@ export interface MoveCost {
 }
 
 /**
- * Median paid fee per network. Only transactions that reached exactly one other
- * network count (a move to two networks pays two fees in one value), and only
- * those with a value above zero (see the note on ROOT_VOTER).
+ * Each sample must identify one remote network and a positive fee. Never
+ * attribute the full value of a multi-network transaction to one destination.
  */
 export function summarizeMoveCosts(
   txs: readonly { chainIds: readonly number[]; valueWei: bigint }[],
@@ -68,6 +68,35 @@ export function summarizeMoveCosts(
 }
 
 type Hex = `0x${string}`;
+interface MoveTransaction {
+  value: bigint;
+  to?: Hex | null;
+  input?: Hex;
+}
+// Verified Voter.allocate on Base, selector 0xf02e634e. Each batch has its
+// own value per destination. The contract requires their sum to equal msg.value.
+const allocateAbi = parseAbi([
+  "struct ChainDispatch { uint256 chainId; uint128 delta; uint256 gasLimit; uint256 value; }",
+  "struct GaugeAllocation { address gauge; uint128 allocated; bytes data; }",
+  "struct GaugeDispatch { uint256 chainId; uint256 gasLimit; uint256 value; GaugeAllocation[] gauges; }",
+  "function allocate(uint256 tokenId, ChainDispatch[] chains, GaugeDispatch[] allocations, address refundRecipient) payable",
+]);
+
+function allocationFees(tx: MoveTransaction): Map<bigint, bigint> | undefined {
+  if (tx.to?.toLowerCase() !== ROOT_VOTER || !tx.input || tx.value <= 0n) return;
+  try {
+    const { args: [, chains, allocations] } = decodeFunctionData({ abi: allocateAbi, data: tx.input });
+    const fees = new Map<bigint, bigint>();
+    let total = 0n;
+    for (const { chainId, value } of [...chains, ...allocations]) {
+      fees.set(chainId, (fees.get(chainId) ?? 0n) + value);
+      total += value;
+    }
+    if (total === tx.value) return fees;
+  } catch {
+    // Another method or unreadable calldata: no reliable breakdown.
+  }
+}
 interface RawLog {
   transactionHash: Hex;
   topics: Hex[];
@@ -78,7 +107,7 @@ export interface MoveCostClient {
   getBlockNumber(): Promise<bigint>;
   getBlock(a: { blockNumber: bigint }): Promise<{ timestamp: bigint }>;
   request(a: { method: "eth_getLogs"; params: [{ address: string; topics: string[]; fromBlock: Hex; toBlock: Hex }] }): Promise<RawLog[]>;
-  getTransaction(a: { hash: Hex }): Promise<{ value: bigint }>;
+  getTransaction(a: { hash: Hex }): Promise<MoveTransaction>;
 }
 
 /** Median fee paid for moves out of Base over the last MOVE_COST_HOURS, per network. */
@@ -95,24 +124,41 @@ export async function readMoveCosts(c: MoveCostClient, ethUsd: number, now: Date
       })),
     );
   }
-  const byTx = new Map<Hex, { block: bigint; chainIds: number[] }>();
+  const byTx = new Map<Hex, Set<number>>();
   for (const l of logs) {
-    const t = byTx.get(l.transactionHash) ?? { block: BigInt(l.blockNumber), chainIds: [] };
-    t.chainIds.push(Number(BigInt(l.topics[2])));
-    byTx.set(l.transactionHash, t);
+    const id = Number(BigInt(l.topics[2]));
+    if (id === BASE_CHAIN_ID) continue;
+    const ids = byTx.get(l.transactionHash) ?? new Set<number>();
+    ids.add(id);
+    byTx.set(l.transactionHash, ids);
   }
-  // Every single-network move of the window (~170 a day on 16.11.2026), so the median is the whole day's.
-  // Read a few at a time; a lookup that fails drops only that move, not the run.
-  const picked = [...byTx]
-    .filter(([, t]) => new Set(t.chainIds.filter((id) => id !== BASE_CHAIN_ID)).size === 1)
-    .map(([hash, t]) => ({ hash, chainIds: t.chainIds }));
+  const moves = [...byTx].map(([hash, ids]) => ({ hash, chainIds: [...ids] }));
   const txs: { chainIds: number[]; valueWei: bigint }[] = [];
-  for (let i = 0; i < picked.length; i += TX_READ_CONCURRENCY) {
-    const batch = picked.slice(i, i + TX_READ_CONCURRENCY);
-    const got = await Promise.allSettled(batch.map((p) => c.getTransaction({ hash: p.hash })));
-    got.forEach((r, k) => {
-      if (r.status === "fulfilled") txs.push({ chainIds: batch[k].chainIds, valueWei: r.value.value });
-    });
-  }
+  // Keep the existing median when single-network moves suffice. Only fetch
+  // multi-network transactions if a destination in the logs still needs data.
+  const read = async (picked: typeof moves, missing?: (id: number) => boolean) => {
+    for (let i = 0; i < picked.length; i += TX_READ_CONCURRENCY) {
+      const batch = picked.slice(i, i + TX_READ_CONCURRENCY);
+      const got = await Promise.allSettled(batch.map((p) => c.getTransaction({ hash: p.hash })));
+      got.forEach((r, k) => {
+        if (r.status !== "fulfilled") return;
+        const { chainIds } = batch[k];
+        if (!missing) {
+          txs.push({ chainIds, valueWei: r.value.value });
+          return;
+        }
+        const fees = allocationFees(r.value);
+        if (!fees) return;
+        for (const id of chainIds) {
+          const valueWei = fees.get(BigInt(id));
+          if (missing(id) && valueWei) txs.push({ chainIds: [id], valueWei });
+        }
+      });
+    }
+  };
+  await read(moves.filter((m) => m.chainIds.length === 1));
+  const singles = summarizeMoveCosts(txs, ethUsd);
+  const missing = (id: number) => !!NETWORK_BY_CHAIN_ID[id] && !singles[NETWORK_BY_CHAIN_ID[id]];
+  await read(moves.filter((m) => m.chainIds.length > 1 && m.chainIds.some(missing)), missing);
   return summarizeMoveCosts(txs, ethUsd);
 }

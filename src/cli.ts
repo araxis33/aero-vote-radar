@@ -190,7 +190,8 @@ async function cmdRecommend(args: string[]) {
     return;
   }
   const others = wallet ? withoutOwnSAero(scan, wallet) : scan;
-  const { split, steady } = steadySplitWithMoveCost(rankPools(others, amount, chain).map((r) => r.gauge), amount, scan.moveCostUsd);
+  const pools = rankPools(others, amount, chain).map((r) => r.gauge);
+  const { split, steady } = steadySplitWithMoveCost(pools, amount, scan.moveCostUsd);
   const pays = split.reduce((a, s) => a + s.perDay, 0);
   const current = wallet ? currentSplitPays(wallet, scan) : undefined;
   const moveIn = moveInCost(split, scan);
@@ -224,7 +225,12 @@ async function cmdRecommend(args: string[]) {
     console.log(`Note: this wallet has ${wallet.count} sAERO stakes; only the first ${MAX_STAKES} were read, so the amount above is a floor, not the full total.\n`);
   }
   if (split.length === 0) {
-    console.log("  No pool with at least 100,000 sAERO allocated is paying right now.\n");
+    const reason = !pools.length
+      ? "No paying pools meet the 100,000 sAERO minimum for this selection."
+      : pools.every((g) => chainOf(g) !== "base" && scan.moveCostUsd?.[chainOf(g)]?.usd === undefined)
+        ? "Pools are paying, but the move fee is unavailable."
+        : "At this amount, estimated earnings over 47 h don’t cover the move fee.";
+    console.log(`  ${reason}\n`);
     return;
   }
   console.log(poolRow("%", "Pool", "Type", "Network", ["sAERO", "You/day"]));
