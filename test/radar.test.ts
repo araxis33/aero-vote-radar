@@ -4,6 +4,7 @@ import {
   dilutedPerDay,
   evenPercents,
   fetchScan,
+  FETCH_SCAN_RETRY_COUNT,
   moveInCost,
   normalizeChainKey,
   paybackText,
@@ -21,10 +22,27 @@ import {
 } from "../src/radar.js";
 import type { V3ScanFile, V3ScanGauge } from "../src/v3.js";
 
+const SCAN_ATTEMPTS = FETCH_SCAN_RETRY_COUNT + 1;
+
 const originalFetch = global.fetch;
+const originalSetTimeout = global.setTimeout;
 afterEach(() => {
   global.fetch = originalFetch;
+  global.setTimeout = originalSetTimeout;
 });
+
+/**
+ * Fires a `setTimeout` callback on the next microtask instead of waiting out
+ * its real delay, the same helper test/topAllocators.test.ts and
+ * test/prices.test.ts use for their own retry delays — so a test that drives
+ * fetchScan through every retry doesn't burn real wall-clock time.
+ */
+function stubSetTimeoutToFireImmediately() {
+  global.setTimeout = ((fn: (...args: unknown[]) => void, _delay?: number, ...args: unknown[]) => {
+    queueMicrotask(() => fn(...args));
+    return 0 as unknown as ReturnType<typeof setTimeout>;
+  }) as typeof setTimeout;
+}
 
 const g = (sym: string, weight: number, fees: number, extra: Partial<V3ScanGauge> = {}): V3ScanGauge =>
   ({
@@ -235,8 +253,11 @@ test("fetchScan returns the parsed scan on a successful, live response", async (
   assert.deepEqual(await fetchScan("https://example.test/v3.json"), file);
 });
 
-test("fetchScan throws a clear error naming the URL when the network request itself fails", async () => {
+test("fetchScan throws a clear error naming the URL when the network request itself fails, after retrying", async () => {
+  stubSetTimeoutToFireImmediately();
+  let calls = 0;
   global.fetch = (async () => {
+    calls++;
     throw new TypeError("fetch failed");
   }) as unknown as typeof fetch;
 
@@ -244,36 +265,68 @@ test("fetchScan throws a clear error naming the URL when the network request its
     () => fetchScan("https://example.test/v3.json"),
     /Could not reach the Aero scan at https:\/\/example\.test\/v3\.json \(fetch failed\)/,
   );
+  assert.equal(calls, SCAN_ATTEMPTS, "an unrecoverable network failure should be retried before giving up");
 });
 
-test("fetchScan throws a clear error on a non-ok HTTP response", async () => {
-  global.fetch = (async () => ({ ok: false, status: 503 })) as unknown as typeof fetch;
+test("fetchScan throws a clear error on a non-ok HTTP response, after retrying", async () => {
+  stubSetTimeoutToFireImmediately();
+  let calls = 0;
+  global.fetch = (async () => {
+    calls++;
+    return { ok: false, status: 503 };
+  }) as unknown as typeof fetch;
 
   await assert.rejects(
     () => fetchScan("https://example.test/v3.json"),
     /Could not load the Aero scan from https:\/\/example\.test\/v3\.json \(HTTP 503\)/,
   );
+  assert.equal(calls, SCAN_ATTEMPTS, "a non-ok response should be retried before giving up");
 });
 
-test("fetchScan throws a clear error when the response isn't valid JSON", async () => {
-  global.fetch = (async () => ({
-    ok: true,
-    json: async () => {
-      throw new SyntaxError("Unexpected token '<', \"<!doctype \"... is not valid JSON");
-    },
-  })) as unknown as typeof fetch;
+test("fetchScan throws a clear error when the response isn't valid JSON, after retrying", async () => {
+  stubSetTimeoutToFireImmediately();
+  let calls = 0;
+  global.fetch = (async () => {
+    calls++;
+    return {
+      ok: true,
+      json: async () => {
+        throw new SyntaxError("Unexpected token '<', \"<!doctype \"... is not valid JSON");
+      },
+    };
+  }) as unknown as typeof fetch;
 
   await assert.rejects(
     () => fetchScan("https://example.test/v3.json"),
     /The Aero scan at https:\/\/example\.test\/v3\.json did not return valid JSON \(Unexpected token/,
   );
+  assert.equal(calls, SCAN_ATTEMPTS, "a response that fails to parse as JSON should be retried before giving up");
 });
 
-test("fetchScan throws when the scan isn't live, so a bad publish doesn't rank stale/empty data", async () => {
+test("fetchScan recovers if the fetch fails once and then succeeds", async () => {
+  stubSetTimeoutToFireImmediately();
+  const file = scan([g("AAA", 200_000, 50)]);
+  let calls = 0;
+  global.fetch = (async () => {
+    calls++;
+    if (calls === 1) throw new Error("transient network blip");
+    return { ok: true, json: async () => file };
+  }) as unknown as typeof fetch;
+
+  assert.deepEqual(await fetchScan("https://example.test/v3.json"), file);
+  assert.equal(calls, 2, "should have retried once and succeeded, not given up after the first failure");
+});
+
+test("fetchScan throws when the scan isn't live, so a bad publish doesn't rank stale/empty data — and does not retry a scan it successfully read", async () => {
   const notLive = { ...scan([g("AAA", 200_000, 50)]), status: "stale" };
-  global.fetch = (async () => ({ ok: true, json: async () => notLive })) as unknown as typeof fetch;
+  let calls = 0;
+  global.fetch = (async () => {
+    calls++;
+    return { ok: true, json: async () => notLive };
+  }) as unknown as typeof fetch;
 
   await assert.rejects(() => fetchScan("https://example.test/v3.json"), /has no live pools \(status: stale\)/);
+  assert.equal(calls, 1, "a scan that was read fine but isn't live is a publish problem, not a fetch one — retrying it wouldn't help");
 });
 
 test("fetchScan throws when the scan has no gauges", async () => {

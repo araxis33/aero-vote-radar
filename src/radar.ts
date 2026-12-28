@@ -20,6 +20,19 @@ export const SPLIT_CANDIDATES = 15;
 /** A scan older than this is flagged: the hourly job has stopped or is late. */
 export const STALE_HOURS = 3;
 export const FETCH_TIMEOUT_MS = 15_000;
+/**
+ * Extra attempts fetchScan gets after an initial failure (network error,
+ * non-ok response, or a body that fails to parse as JSON) before giving up —
+ * mirrors src/topAllocators.ts's retry around its own single external fetch
+ * (dromos.kitchen) and src/prices.ts's around DefiLlama's. fetchScan was the
+ * one outbound fetch in this codebase with no retry at all, despite being the
+ * one every CLI command and every MCP tool call makes: a dropped connection
+ * or brief 5xx from the scan's host (GitHub Pages by default, or whatever
+ * AERO_RADAR_DATA_URL points at) failed the whole command/tool call outright
+ * instead of recovering the way every other outbound call here already does.
+ */
+export const FETCH_SCAN_RETRY_COUNT = 2;
+export const FETCH_SCAN_RETRY_DELAY_MS = 500;
 
 export const CHAIN_NAMES: Record<string, string> = {
   base: "Base",
@@ -56,28 +69,47 @@ export function dilutedPerDay(usdPerDay: number, weight: number, amount: number)
   return amount > 0 ? (usdPerDay * amount) / (weight + amount) : 0;
 }
 
+/**
+ * Fetches and parses the scan, retrying a dropped connection, a timeout, a
+ * non-ok response or a body that fails to parse as JSON — up to
+ * FETCH_SCAN_RETRY_COUNT extra attempts — before giving up with the same
+ * error message a first-attempt failure already gave. Whether the parsed scan
+ * is actually live is checked once, by the caller, outside this retry loop:
+ * that's the scan's own published state, not a transient fetch problem, and
+ * retrying it would just delay reporting a bad publish for no benefit.
+ */
+async function fetchScanBody(url: string): Promise<V3ScanFile> {
+  let lastError = "";
+  for (let attempt = 0; attempt <= FETCH_SCAN_RETRY_COUNT; attempt++) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+      if (res.ok) {
+        try {
+          return (await res.json()) as V3ScanFile;
+        } catch (err) {
+          // A 200 with a body that isn't JSON (a CDN/host error page, a truncated
+          // response from a dropped connection) would otherwise surface as a bare
+          // SyntaxError — "Unexpected token '<'…" — with no hint of which URL or
+          // request it came from, unlike every other failure path here.
+          lastError = `The Aero scan at ${url} did not return valid JSON (${err instanceof Error ? err.message : String(err)}).`;
+        }
+      } else {
+        lastError = `Could not load the Aero scan from ${url} (HTTP ${res.status}).`;
+      }
+    } catch (err) {
+      // DNS failure, connection refused, or the AbortSignal timing out — `fetch`
+      // itself rejects rather than resolving with a non-ok response, so without
+      // this it surfaced as a bare "fetch failed"/"TimeoutError" with no mention
+      // of which URL it was trying to reach, unlike every other failure path here.
+      lastError = `Could not reach the Aero scan at ${url} (${err instanceof Error ? err.message : String(err)}).`;
+    }
+    if (attempt < FETCH_SCAN_RETRY_COUNT) await new Promise((resolve) => setTimeout(resolve, FETCH_SCAN_RETRY_DELAY_MS));
+  }
+  throw new Error(lastError);
+}
+
 export async function fetchScan(url: string = DEFAULT_DATA_URL): Promise<V3ScanFile> {
-  let res: Response;
-  try {
-    res = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
-  } catch (err) {
-    // DNS failure, connection refused, or the AbortSignal timing out — `fetch`
-    // itself rejects rather than resolving with a non-ok response, so without
-    // this it surfaced as a bare "fetch failed"/"TimeoutError" with no mention
-    // of which URL it was trying to reach, unlike every other failure path here.
-    throw new Error(`Could not reach the Aero scan at ${url} (${err instanceof Error ? err.message : String(err)}).`);
-  }
-  if (!res.ok) throw new Error(`Could not load the Aero scan from ${url} (HTTP ${res.status}).`);
-  let scan: V3ScanFile;
-  try {
-    scan = (await res.json()) as V3ScanFile;
-  } catch (err) {
-    // A 200 with a body that isn't JSON (a CDN/host error page, a truncated
-    // response from a dropped connection) would otherwise surface as a bare
-    // SyntaxError — "Unexpected token '<'…" — with no hint of which URL or
-    // request it came from, unlike every other failure path here.
-    throw new Error(`The Aero scan at ${url} did not return valid JSON (${err instanceof Error ? err.message : String(err)}).`);
-  }
+  const scan = await fetchScanBody(url);
   if (scan.status !== "live" || !Array.isArray(scan.gauges) || scan.gauges.length === 0) {
     throw new Error(`The Aero scan at ${url} has no live pools (status: ${scan.status}).`);
   }
