@@ -18,7 +18,8 @@
     const account = header.querySelector('.top-inner > .row');
     const primary = [['','Home'],['https://aero.deftools.xyz/','Aero Radar'],['markets.html','Markets'],
       ['stocks.html','Stock Check'],['thesis.html','Thesis'],['check.html','Token Check']];
-    const more = [['guard.html','Pool Guard'], ['shield.html','Shield'], ['arc.html','Arc fees & pools'],
+    const more = [['https://night.deftools.xyz','Night Shift'],
+      ['guard.html','Pool Guard'], ['shield.html','Shield'], ['arc.html','Arc fees & pools'],
       ['https://check.deftools.xyz/','Arc Contract Check'],['navigator.html','Niche Navigator'],
       ['directory.html','App directory'], ['kit/','Free kit'],['https://base.org/','Base.org ↗']];
     const route = href => new URL(href, location.href).href.split(/[?#]/)[0].replace(/index\.html$/, '');
