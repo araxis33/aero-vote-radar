@@ -58,11 +58,30 @@ body>header.dt-head{position:sticky;inset:0 0 auto;z-index:40;background:var(--b
 .dt-menu summary span{display:flex;align-items:center;gap:6px}
 .dt-menu summary span svg{width:15px}
 .dt-menu summary>svg,.dt-small{display:none}
-.dt-menu .dt-pop{margin:0}
-.dt-pop{position:absolute;top:calc(100% + 6px);right:-24px;min-width:246px;max-height:calc(100dvh - 92px);overflow:auto;overscroll-behavior:contain;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:8px;box-shadow:0 14px 42px #07173624,0 2px 4px #09112509;color:var(--text)}
-.dt-pop a{display:block;padding:11px 14px;border-radius:8px}
+/* The same nine tools come first on every page. On small screens
+   the six primary links are shown above them. Extra links scroll below. */
+.dt-menu .dt-pop{
+ --row-size:44px;--rows:9;
+ width:260px;max-height:min(calc(var(--row-size) * var(--rows) + 18px),calc(100dvh - 88px));
+ margin:0;font:700 15px/20px var(--font-board);text-align:left;scrollbar-gutter:stable;scrollbar-width:thin
+}
+.dt-pop{position:absolute;top:calc(100% + 6px);right:-24px;overflow:auto;overscroll-behavior:contain;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:8px;box-shadow:0 14px 42px #07173624,0 2px 4px #09112509;color:var(--text)}
+/* Scroll shadows disappear when the corresponding edge is reached. */
+.dt-menu .dt-pop{
+ background:
+  linear-gradient(var(--card) 45%,transparent) top/100% 26px local,
+  linear-gradient(transparent,var(--card) 55%) bottom/100% 26px local,
+  linear-gradient(#07173624,transparent) top/100% 11px scroll,
+  linear-gradient(transparent,#07173624) bottom/100% 11px scroll var(--card);
+ background-repeat:no-repeat
+}
+.dt-head .dt-pop a{
+ display:flex;align-items:center;min-height:var(--row-size);padding:10px 14px;margin:0;
+ font:inherit;letter-spacing:inherit;white-space:normal;border:0;border-radius:8px
+}
+.dt-head .dt-local a:empty{display:none}
 .dt-pop a:hover{background:var(--card-hover)}
-.dt-local:not(:empty){border-bottom:1px solid var(--border);padding-bottom:6px;margin-bottom:5px;color:var(--blue-text)}
+.dt-local:has(a:not(:empty):not([hidden])){border-top:1px solid var(--border);padding-top:6px;margin-top:5px;color:var(--blue-text)}
 .dt-bar .dt-support{display:flex;align-items:center;margin-left:auto;padding:0;border:0}
 .dt-bar .sup-btn{padding:8px 0;color:var(--muted);background:none;border:0;font:700 15px/1.4 var(--font-board);gap:6px}
 .dt-bar .sup-btn:hover{color:var(--blue-text);background:none}
@@ -70,7 +89,6 @@ body>header.dt-head{position:sticky;inset:0 0 auto;z-index:40;background:var(--b
 .dt-head #theme-btn:before{content:"";position:absolute;left:-12px;height:21px;border-left:1px solid var(--border)}
 .dt-head #theme-btn:hover{background:var(--card-hover)}
 .dt-bar .dt-account{display:flex;flex-wrap:nowrap}
-.dt-menu .dt-pop a{white-space:normal;line-height:1.38}
 .dt-bar .dt-support, .dt-menu .dt-support{flex-wrap:nowrap}
 .dt-bar .dt-account .pill{white-space:nowrap}
 @media(max-width:1120px){.dt-label .pill{margin-left:10px;font-size:11px;padding:3px 7px;vertical-align:middle}.dt-bar,.dt-nav{gap:22px}.dt-head .dt-home{margin-right:12px}.dt-head #theme-btn{margin-left:0}}
@@ -80,14 +98,14 @@ body>header.dt-head{position:sticky;inset:0 0 auto;z-index:40;background:var(--b
   .dt-nav,.dt-menu summary span,.dt-head #theme-btn:before{display:none}
   .dt-menu{flex:none;order:5;margin-right:-8px}.dt-menu summary{width:40px;color:var(--text)}
   .dt-menu summary>svg{display:block;width:24px;height:24px}
-  .dt-pop{right:3px;top:calc(100% + 7px);width:min(290px,calc(100vw - 26px));max-height:calc(100dvh - 80px)}
+  .dt-menu .dt-pop{--rows:15;top:calc(100% + 7px);width:min(290px,calc(100vw - 26px))}
   .dt-small{display:block}
   .dt-bar .dt-support{margin-left:0}.dt-head #theme-btn{margin:0 -5px}.dt-bar .dt-account button{white-space:nowrap;padding:6px 9px;min-height:36px;font-size:13px}
 }
 @media(max-width:680px){
   .dt-bar{height:58px;gap:8px}.dt-head .dt-home{font-size:23px}
   .dt-bar .dt-pop .dt-support:not(:empty){display:block;margin:6px 0 0}
-  .dt-bar .dt-pop .sup-btn{background:var(--blue-soft);color:var(--blue-text);padding:9px 13px;font-size:14px;width:100%}
+  .dt-bar .dt-pop .sup-btn{background:var(--blue-soft);color:var(--blue-text);padding:9px 13px;font-size:15px;min-height:var(--row-size);width:100%}
   input[type=text],input[type=number],input:not([type]),select{font-size:16px}
 }
 @media(max-width:380px){.dt-bar:has(.dt-account){gap:5px}.dt-bar .dt-account button{font-size:12px;padding:5px}}
@@ -115,24 +133,19 @@ body>header.dt-head{font-family:var(--font-board);max-width:none;box-shadow:none
 .dt-head .dt-nav>[aria-current]:after{content:"";position:absolute;bottom:-1px;height:3px;border-radius:3px 3px 0 0;left:0;right:0;background:currentColor}
 .dt-head #theme-btn{border:1px solid var(--border);border-radius:50%;width:39px;height:39px;display:grid;place-items:center;padding:0;flex:none;min-height:0;min-width:0}
 .dt-head .dt-menu.has-current summary,.dt-head .dt-pop [aria-current]{color:var(--blue-text)}
-.dt-head .dt-pop a{white-space:normal}
 .dt-head .dt-pop [aria-current]{background:var(--blue-soft)}
 .dt-head button,.dt-head summary{letter-spacing:inherit}
 .dt-head .dt-support{margin-left:auto}
 .dt-head .dt-account{display:flex;align-items:center;flex-wrap:nowrap;gap:10px}
-.dt-bar:has(.dt-account),.dt-bar:has(.dt-account) .dt-nav{gap:15px}
+.dt-bar:has(.dt-account)>.dt-support:empty{display:none}
+.dt-head .dt-account{margin-left:auto}
+.dt-head .dt-menu summary{border:0}
 .dt-head .dt-account .pill,.working>.pill{display:inline-flex;gap:5px;align-items:center;font:700 12px/1.4 var(--font-board);padding:5px 8px;border-radius:10px;margin:0;white-space:nowrap}
 .dt-head .dt-account button{max-width:155px;overflow-wrap:anywhere;line-height:1.2}
 .dt-head .dt-account #connect{white-space:normal}
 .dt-head #theme-btn,.dt-head .dt-menu{margin:0}
 .dt-letter{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--blue-soft);color:var(--blue-text);font-weight:700}
 .dt-head a:hover,.dt-head .dt-home:hover{color:var(--blue-text)}
-@media(min-width:931px) and (max-width:1400px){
- .dt-bar:has(.dt-account) .dt-nav,.dt-bar:has(.dt-account) .dt-menu summary span{display:none}
- .dt-bar:has(.dt-account) .dt-menu{order:5}
- .dt-bar:has(.dt-account) .dt-menu summary>svg,.dt-bar:has(.dt-account) .dt-small{display:block}
- .dt-bar:has(.dt-account) .dt-pop{right:0}
-}
 @media(min-width:931px) and (max-width:1120px){
  .dt-head .dt-bar,.dt-head .dt-nav{gap:14px;font-size:14px}
  .dt-head .dt-home{font-size:23px;margin:0}
