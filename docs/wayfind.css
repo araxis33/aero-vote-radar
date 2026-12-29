@@ -28,6 +28,8 @@
 }
 /* One content width and type scale for the dashboard and every tool. */
 html{
+ /* Keep the menu anchored when a short page has no vertical scrollbar. */
+ scrollbar-gutter:stable;
  scroll-padding-top:92px;-webkit-text-size-adjust:100%;text-size-adjust:100%;
  --dt-width:min(1220px,calc(100% - clamp(32px,6vw,88px)));
  --dt-title:clamp(38px,5vw,66px);
@@ -96,9 +98,9 @@ body>header.dt-head{position:sticky;inset:0 0 auto;z-index:40;background:var(--b
   html{scroll-padding-top:75px}
   .dt-bar{height:60px;gap:12px}.dt-head .dt-home{margin-right:auto;font-size:24px;gap:8px}.dt-home::before{width:21px;height:21px}
   .dt-nav,.dt-menu summary span,.dt-head #theme-btn:before{display:none}
-  .dt-menu{flex:none;order:5;margin-right:-8px}.dt-menu summary{width:40px;color:var(--text)}
+  .dt-menu{position:static;flex:none;order:5;margin-right:-8px}.dt-menu summary{width:40px;color:var(--text)}
   .dt-menu summary>svg{display:block;width:24px;height:24px}
-  .dt-menu .dt-pop{--rows:15;top:calc(100% + 7px);width:min(290px,calc(100vw - 26px))}
+  .dt-menu .dt-pop{--rows:15;top:100%;right:0;width:min(290px,100%)}
   .dt-small{display:block}
   .dt-bar .dt-support{margin-left:0}.dt-head #theme-btn{margin:0 -5px}.dt-bar .dt-account button{white-space:nowrap;padding:6px 9px;min-height:36px;font-size:13px}
 }
@@ -152,11 +154,10 @@ body>header.dt-head{font-family:var(--font-board);max-width:none;box-shadow:none
  .dt-head .dt-home .dt-mark{width:25px}
 }
 @media(max-width:930px){
- .dt-head .dt-bar{gap:10px}
+ .dt-head .dt-bar{position:relative;gap:10px}
  .dt-head .dt-home{font-size:24px;margin-right:auto}
  .dt-head .dt-home .dt-mark{width:26px;height:31px}
  .dt-head .dt-account{margin-left:auto;max-width:33vw}
- .dt-head .dt-pop{right:4px}
  .dt-head .dt-nav{display:none}
  .dt-head .dt-home:before{display:none}
 }
