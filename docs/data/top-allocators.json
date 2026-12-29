@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-29T21:47:41.073Z",
+ "checkedAt": "2026-12-29T22:47:25.580Z",
  "source": "dromos.kitchen",
  "boardAsOf": "2026-12-29T17:37:03.513871Z",
  "positions": [
@@ -194,11 +194,11 @@
    "earned7d": 39.97,
    "apr7d": 0.2981,
    "moves7d": 2,
-   "lastMoved": 1798409864,
+   "lastMoved": 1798581905,
    "split": [
     {
      "chain": "base",
-     "gauge": "0xe53c13bdd028a9cd65a8a45700031ef4336efa92",
+     "gauge": "0x59ffe7c6d7899a3b38055cb89e014bbf7330dbcf",
      "share": 0.6384105916241157
     },
     {
@@ -242,7 +242,7 @@
   },
   {
    "chain": "base",
-   "gauge": "0xe53c13bdd028a9cd65a8a45700031ef4336efa92",
+   "gauge": "0x59ffe7c6d7899a3b38055cb89e014bbf7330dbcf",
    "share": 0.06384105916241158
   },
   {
