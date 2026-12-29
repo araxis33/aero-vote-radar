@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-29T13:47:25.385Z",
+ "checkedAt": "2026-12-29T14:47:24.628Z",
  "source": "dromos.kitchen",
  "boardAsOf": "2026-12-29T11:41:34.172465Z",
  "positions": [
@@ -120,21 +120,31 @@
    "earned7d": 43.09,
    "apr7d": 0.3064,
    "moves7d": 3,
-   "lastMoved": 1798382485,
+   "lastMoved": 1798552459,
    "split": [
     {
      "chain": "base",
-     "gauge": "0x9d32ce3252b817ba708e959562c1a43ffe70c893",
-     "share": 0.4999999999999999
+     "gauge": "0xfc8922e268cccbe8160e5c1ad546af9705cf0a61",
+     "share": 0.19999999999999998
     },
     {
      "chain": "base",
-     "gauge": "0xe0fa8cec2386ec254926dfacaf5d57481369ee8c",
-     "share": 0.3
+     "gauge": "0xf79bc641fa325ece8499d962b3c412295e711eec",
+     "share": 0.19999999999999998
     },
     {
      "chain": "base",
-     "gauge": "0x0447f6b35d61c93fbebca2155a55a1e206898891",
+     "gauge": "0xb16dfcc911ec996273bf8aea481ae0ac202fbdea",
+     "share": 0.19999999999999998
+    },
+    {
+     "chain": "base",
+     "gauge": "0x1dd07350114baf9fa8d9caf91cd5a3480d34ec6f",
+     "share": 0.19999999999999998
+    },
+    {
+     "chain": "base",
+     "gauge": "0x6dca50a328ac12bf9a475f81c9d351ccf77f61d2",
      "share": 0.19999999999999998
     }
    ]
@@ -208,7 +218,12 @@
   {
    "chain": "base",
    "gauge": "0x1dd07350114baf9fa8d9caf91cd5a3480d34ec6f",
-   "share": 0.1
+   "share": 0.12
+  },
+  {
+   "chain": "base",
+   "gauge": "0x6dca50a328ac12bf9a475f81c9d351ccf77f61d2",
+   "share": 0.12
   },
   {
    "chain": "ink",
@@ -218,11 +233,6 @@
   {
    "chain": "base",
    "gauge": "0x8971783f2b9ece611663b7e33e5b2ea96d73b9f3",
-   "share": 0.1
-  },
-  {
-   "chain": "base",
-   "gauge": "0x6dca50a328ac12bf9a475f81c9d351ccf77f61d2",
    "share": 0.1
   },
   {
@@ -237,17 +247,17 @@
   },
   {
    "chain": "base",
-   "gauge": "0x9d32ce3252b817ba708e959562c1a43ffe70c893",
-   "share": 0.04999999999999999
+   "gauge": "0xfc8922e268cccbe8160e5c1ad546af9705cf0a61",
+   "share": 0.019999999999999997
   },
   {
    "chain": "base",
-   "gauge": "0xe0fa8cec2386ec254926dfacaf5d57481369ee8c",
-   "share": 0.03
+   "gauge": "0xf79bc641fa325ece8499d962b3c412295e711eec",
+   "share": 0.019999999999999997
   },
   {
    "chain": "base",
-   "gauge": "0x0447f6b35d61c93fbebca2155a55a1e206898891",
+   "gauge": "0xb16dfcc911ec996273bf8aea481ae0ac202fbdea",
    "share": 0.019999999999999997
   }
  ]
