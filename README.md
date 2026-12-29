@@ -16,7 +16,7 @@ sAERO earn the most per day, after your own stake dilutes the pool?**
 [![npm](https://img.shields.io/npm/v/aero-vote-radar)](https://www.npmjs.com/package/aero-vote-radar)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-[![Aero Vote Radar](docs/card.png)](https://aero.deftools.xyz)
+[![Aero Vote Radar](docs/card-v4.png)](https://aero.deftools.xyz)
 
 ### Three ways to run it
 
