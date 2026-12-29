@@ -31,10 +31,15 @@ html{
  /* Keep the menu anchored when a short page has no vertical scrollbar. */
  scrollbar-gutter:stable;
  scroll-padding-top:92px;-webkit-text-size-adjust:100%;text-size-adjust:100%;
- --dt-width:min(1220px,calc(100% - clamp(32px,6vw,88px)));
- --dt-title:clamp(38px,5vw,66px);
+ --dt-width:min(1220px,calc(100% - clamp(32px,calc(6vw / var(--dt-scale,1)),88px)));
+ --dt-title:clamp(38px,calc(5vw / var(--dt-scale,1)),66px);
  --dt-intro:17px;
  --dt-top:27px
+}
+/* Viewport units are measured before CSS zoom. Keep fluid sizes in
+   the same coordinate system as the rest of the desktop layout. */
+@media screen and (min-width:1121px){
+ html{--dt-scale:var(--dt-desktop-scale,1);zoom:var(--dt-scale)}
 }
 @media(max-width:1130px){html{--dt-intro:16px}}
 @media(max-width:980px){html{--dt-intro:15px}}
@@ -64,7 +69,7 @@ body>header.dt-head{position:sticky;inset:0 0 auto;z-index:40;background:var(--b
    the six primary links are shown above them. Extra links scroll below. */
 .dt-menu .dt-pop{
  --row-size:44px;--rows:9;
- width:260px;max-height:min(calc(var(--row-size) * var(--rows) + 18px),calc(100dvh - 88px));
+ width:260px;max-height:min(calc(var(--row-size) * var(--rows) + 18px),calc(100dvh / var(--dt-scale,1) - 88px));
  margin:0;font:700 15px/20px var(--font-board);text-align:left;scrollbar-gutter:stable;scrollbar-width:thin
 }
 .dt-pop{position:absolute;top:calc(100% + 6px);right:-24px;overflow:auto;overscroll-behavior:contain;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:8px;box-shadow:0 14px 42px #07173624,0 2px 4px #09112509;color:var(--text)}
@@ -129,7 +134,7 @@ body>header.dt-head{font-family:var(--font-board);max-width:none;box-shadow:none
 .dt-head .dt-home:before{display:none}
 .dt-head .dt-home{gap:9px;font:700 29px/1 Outfit,sans-serif;letter-spacing:-1.3px;margin-right:10px}
 .dt-head .dt-mark{height:37px;width:33px;color:var(--blue-text)}
-.dt-head .dt-bar,.dt-head .dt-nav{gap:clamp(15px,2vw,32px)}
+.dt-head .dt-bar,.dt-head .dt-nav{gap:clamp(15px,calc(2vw / var(--dt-scale,1)),32px)}
 .dt-nav{height:100%}
 .dt-head .dt-nav>a{position:relative;height:100%;display:flex;align-items:center}
 .dt-head .dt-nav>[aria-current]:after{content:"";position:absolute;bottom:-1px;height:3px;border-radius:3px 3px 0 0;left:0;right:0;background:currentColor}

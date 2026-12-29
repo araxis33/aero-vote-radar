@@ -36,8 +36,8 @@ body [id]{scroll-margin-top:4px}
 .slipTitle b{font-size:17px;letter-spacing:-.02em;overflow-wrap:anywhere}.slipTitle small{margin-left:auto;color:var(--muted);text-align:right;font:12px var(--mono)}
 .figures{display:flex;justify-content:space-between;gap:8px;margin:20px 0 16px}
 .figures div{min-width:0}.figures div+div{text-align:right;color:var(--blue-text)}.figures small{font-size:13px;color:var(--muted)}
-.figures strong{display:block;letter-spacing:-.05em;font-size:clamp(31px,2.8vw,39px);line-height:1.13;margin-top:4px;overflow-wrap:anywhere}
-.figures strong.small{font-size:clamp(20px,2.1vw,30px)}.figures strong.tiny{font-size:19px}.figures.solo strong{color:var(--blue-text)}
+.figures strong{display:block;letter-spacing:-.05em;font-size:clamp(31px,calc(2.8vw / var(--dt-scale,1)),39px);line-height:1.13;margin-top:4px;overflow-wrap:anywhere}
+.figures strong.small{font-size:clamp(20px,calc(2.1vw / var(--dt-scale,1)),30px)}.figures strong.tiny{font-size:19px}.figures.solo strong{color:var(--blue-text)}
 .slipRows{border-top:1px solid var(--border);padding-top:8px}
 .slipRow{justify-content:space-between;gap:10px;padding:5px 0;font-size:14px}
 .slipRow b{font:700 13px var(--mono);text-align:right;overflow-wrap:anywhere}

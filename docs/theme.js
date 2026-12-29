@@ -24,6 +24,56 @@
     return root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   }
   root.dataset.theme = readTheme();
+
+  // Chrome can remember different zoom levels for the four hosts. Carry the
+  // rendered desktop scale across an internal navigation in the same window.
+  // Never track resizes or counteract zoom commands on the current page.
+  function keepDesktopScale() {
+    const hosts = ['deftools.xyz', 'aero.deftools.xyz', 'night.deftools.xyz', 'check.deftools.xyz'];
+    const here = hosts.indexOf(location.hostname);
+    if (here < 0 || window !== window.top || !matchMedia('(pointer:fine)').matches ||
+        !CSS.supports('zoom', '1') || !window.navigation) return;
+    const key = 'dt-view-' + here;
+    const attrs = '; Domain=deftools.xyz; Path=/; SameSite=Strict; Secure; Max-Age=';
+    const saved = document.cookie.split('; ').find(c => c.startsWith(key + '='));
+    const from = document.referrer && new URL(document.referrer).hostname;
+    const ratio = window.devicePixelRatio;
+    const fits = factor => factor >= 0.8 && factor <= 1.25 &&
+      innerWidth >= 1121 && innerWidth / factor >= 1121;
+    let scale = 1;
+    if (saved && hosts.includes(from) && from !== location.hostname) {
+      document.cookie = key + '=' + attrs + '0';
+      const [source, width, density] = saved.slice(key.length + 1).split(':').map(Number);
+      const factor = density / ratio;
+      // A changed viewport alone could just be a resized window.
+      if (hosts[source] === from && Math.abs(width - innerWidth * ratio) <= 4 &&
+          fits(factor)) scale = factor;
+    } else if (from === location.hostname || performance.getEntriesByType('navigation')[0]?.type === 'reload') {
+      const [previous, factor] = (sessionStorage.getItem(key) || '').split(':').map(Number);
+      if (previous === ratio && fits(factor)) scale = factor;
+    }
+    if (Math.abs(scale - 1) > 0.01) {
+      root.style.setProperty('--dt-desktop-scale', String(scale));
+      sessionStorage.setItem(key, ratio + ':' + scale);
+    } else {
+      sessionStorage.removeItem(key);
+    }
+    window.navigation.addEventListener('navigate', event => {
+      const url = new URL(event.destination.url);
+      const dest = hosts.indexOf(url.hostname);
+      if (dest < 0 || dest === here || url.protocol !== 'https:' || innerWidth < 1121 ||
+          event.navigationType === 'traverse' || !event.userInitiated) return;
+      const dpr = window.devicePixelRatio;
+      const width = Math.round(innerWidth * dpr);
+      // No page URLs or identifiers. The next host consumes this once.
+      document.cookie = 'dt-view-' + dest + '=' + here + ':' + width + ':' +
+        (dpr * scale).toFixed(4) + attrs + '15';
+    });
+  }
+  if (location.protocol === 'https:') {
+    try { keepDesktopScale(); } catch {} // storage disabled
+  }
+
   const base = document.currentScript.dataset.home || '/';
   const svg = d => '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="' + d + '"/></svg>';
   const sun = 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1 1M18 18l1 1M5 19l1-1M18 6l1-1';
@@ -68,7 +118,8 @@
       header.querySelector('.dt-support').after(account);
       const pill = account.querySelector('.pill');
       const label = document.querySelector('.worktag');
-      const narrow = matchMedia('(max-width:1400px)');
+      const scale = Number(root.style.getPropertyValue('--dt-desktop-scale')) || 1;
+      const narrow = matchMedia('(max-width:' + Math.max(1400, 1400 * scale) + 'px)');
       function placeNetwork() {
         if (narrow.matches) label.after(pill);
         else account.prepend(pill);
