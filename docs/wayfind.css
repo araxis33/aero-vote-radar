@@ -16,7 +16,7 @@
   --line:var(--border);--line-soft:var(--border);--focus:var(--blue-text);--dim:var(--muted);
   --good:var(--green);--warn:var(--yellow);--bad:var(--red);--hero-tint:#f0f6ff;
   --tile:var(--bg2);--panel:var(--card);--panel-2:var(--blue-soft);--accent:var(--blue-text);
-  --aero:var(--blue);--aero-soft:var(--blue-text);--radius:13px;--dt-width:min(1170px,calc(100% - 80px))
+  --aero:var(--blue);--aero-soft:var(--blue-text);--radius:13px
 }
 :root[data-theme="dark"] {
   color-scheme:dark;
@@ -26,7 +26,18 @@
   --green:#57d8ad;--green-text:#63dfb7;--red:#ff949a;--yellow:#ffcd70;--orange:#ffb77f;
   --hero-tint:#112341;
 }
-html{scroll-padding-top:92px}
+/* One content width and type scale for the dashboard and every tool. */
+html{
+ scroll-padding-top:92px;-webkit-text-size-adjust:100%;text-size-adjust:100%;
+ --dt-width:min(1220px,calc(100% - clamp(32px,6vw,88px)));
+ --dt-title:clamp(38px,5vw,66px);
+ --dt-intro:17px;
+ --dt-top:27px
+}
+@media(max-width:1130px){html{--dt-intro:16px}}
+@media(max-width:980px){html{--dt-intro:15px}}
+@media(max-width:760px){html{--dt-title:clamp(32px,10vw,48px);--dt-top:15px}}
+@media(max-width:370px){html{--dt-width:calc(100% - 26px)}}
 body,button,input,select,textarea{font-family:var(--font-board);font-variant-numeric:tabular-nums}
 body{background:var(--bg);color:var(--text);letter-spacing:-.01em}
 h1,h2,h3{font-family:var(--font-board);letter-spacing:-.035em;line-height:1.13;text-wrap:balance}
@@ -64,7 +75,6 @@ body>header.dt-head{position:sticky;inset:0 0 auto;z-index:40;background:var(--b
 .dt-bar .dt-account .pill{white-space:nowrap}
 @media(max-width:1120px){.dt-label .pill{margin-left:10px;font-size:11px;padding:3px 7px;vertical-align:middle}.dt-bar,.dt-nav{gap:22px}.dt-head .dt-home{margin-right:12px}.dt-head #theme-btn{margin-left:0}}
 @media(max-width:930px){
-  :root[data-theme]{--dt-width:calc(100% - 40px)}
   html{scroll-padding-top:75px}
   .dt-bar{height:60px;gap:12px}.dt-head .dt-home{margin-right:auto;font-size:24px;gap:8px}.dt-home::before{width:21px;height:21px}
   .dt-nav,.dt-menu summary span,.dt-head #theme-btn:before{display:none}
@@ -75,15 +85,14 @@ body>header.dt-head{position:sticky;inset:0 0 auto;z-index:40;background:var(--b
   .dt-bar .dt-support{margin-left:0}.dt-head #theme-btn{margin:0 -5px}.dt-bar .dt-account button{white-space:nowrap;padding:6px 9px;min-height:36px;font-size:13px}
 }
 @media(max-width:680px){
-  :root[data-theme]{--dt-width:calc(100% - 36px)}
   .dt-bar{height:58px;gap:8px}.dt-head .dt-home{font-size:23px}
   .dt-bar .dt-pop .dt-support:not(:empty){display:block;margin:6px 0 0}
   .dt-bar .dt-pop .sup-btn{background:var(--blue-soft);color:var(--blue-text);padding:9px 13px;font-size:14px;width:100%}
   input[type=text],input[type=number],input:not([type]),select{font-size:16px}
 }
-@media(max-width:380px){.dt-bar:has(.dt-account){gap:5px}.dt-bar:has(.dt-account) .dt-home{font-size:19px;gap:5px}.dt-bar .dt-account button{font-size:12px;padding:5px}}
+@media(max-width:380px){.dt-bar:has(.dt-account){gap:5px}.dt-bar .dt-account button{font-size:12px;padding:5px}}
 :root[data-theme]{
- --dt-width:min(1220px,calc(100% - 88px));--signature:#0b48f5;--blue:var(--signature);--blue-text:#0b43db;--blue-soft:#edf3ff;
+ --signature:#0b48f5;--blue:var(--signature);--blue-text:#0b43db;--blue-soft:#edf3ff;
  --text:#0d192f;--muted:#53637a;--hero-stock:#edf4ff;--grid-ink:#1d5dd511;--ink:#2459e3;--icon-paper:#eff5ff;
  --rule:#b4c4db;--control:#fff;--border:#dae2ee;--green:#007655;--red:#c23741;--label:#3f506a;
  --shadow:0 1px 2px #10234a08,0 4px 12px #10234a04;--r-field:11px;--ease:140ms ease-out
@@ -146,10 +155,11 @@ body>header.dt-head{font-family:var(--font-board);max-width:none;box-shadow:none
  .dt-head .dt-menu summary{min-width:0}
 }
 @media(max-width:390px){
- .dt-head .dt-bar:has(.dt-account) .dt-home{font-size:17px;gap:3px}
- .dt-head .dt-bar:has(.dt-account) .dt-mark{width:19px}
  .dt-head .dt-account #connect{font-size:11px;padding:5px}
  .dt-head #theme-btn{height:34px;width:34px}
- :root[data-theme]{--dt-width:calc(100% - 26px)}
+}
+@media(max-width:360px){
+ .dt-head .dt-home{font-size:19px;gap:3px}
+ .dt-head .dt-home .dt-mark{width:21px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}

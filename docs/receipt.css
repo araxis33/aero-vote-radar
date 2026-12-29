@@ -3,7 +3,7 @@ body>.wrap,body>main.wrap,body>div.wrap{width:var(--dt-width);max-width:none;pad
 body [id]{scroll-margin-top:4px}
 .worktop{
  display:grid;grid-template-columns:minmax(0,52%) minmax(0,42%);justify-content:space-between;align-items:center;position:relative;isolation:isolate;overflow:hidden;
- min-height:392px;padding:35px 4.1%;border-radius:22px;border:1px solid var(--border);background:var(--hero-stock);margin:27px 0 30px;color:var(--text)
+ min-height:392px;padding:35px 4.1%;border-radius:22px;border:1px solid var(--border);background:var(--hero-stock);margin:var(--dt-top) 0 30px;color:var(--text)
 }
 .worktop:before{content:"";position:absolute;z-index:-2;inset:0;background:linear-gradient(90deg,var(--grid-ink) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(var(--grid-ink) 1px,transparent 1px) 0 0/24px 24px;mask-image:linear-gradient(105deg,#0005,#000)}
 .drawing{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
@@ -12,10 +12,9 @@ body [id]{scroll-margin-top:4px}
 .working .worktag,.slipTitle,.slipRow,.workpaper .tear,.dt-field,.dt-market-title{display:flex;align-items:center}
 .working .worktag{gap:8px;font:13px var(--mono);letter-spacing:-.025em;color:var(--label)}
 .worktag svg{width:21px;height:21px;color:var(--blue-text)}
-.working h1,.dt-market-title h1{font:700 clamp(47px,5.2vw,72px)/1.04 Outfit,sans-serif;letter-spacing:-.052em;margin:12px 0 13px;text-transform:none;color:var(--text);text-align:left}
+.working h1,.dt-market-title h1{font:700 var(--dt-title)/1.04 Outfit,sans-serif;letter-spacing:-.052em;margin:12px 0 13px;text-transform:none;color:var(--text);text-align:left}
 .working h1 span,.dt-market-title h1 span{color:var(--blue-text)}
-[data-page=navigator] .working h1,[data-page=directory] .working h1,[data-page=contract] .working h1{font-size:clamp(38px,4.3vw,60px)}
-.worktop .working p,.dt-description,.dt-market-title p{margin:0 0 17px;color:var(--label);max-width:460px;font:400 17px/1.46 var(--font-board);text-wrap:pretty}
+.worktop .working p,.dt-description,.dt-market-title p{margin:0 0 17px;color:var(--label);max-width:460px;font:400 var(--dt-intro)/1.46 var(--font-board);text-wrap:pretty}
 .working p:empty,.working .dt-description:empty{display:none}
 .working button,.working input,.working select,.dt-cta{font-family:var(--font-board);min-width:0}
 .working input:not([type=checkbox],[type=radio]){background:var(--control);color:var(--text);height:51px;padding-inline:14px;border:1px solid var(--rule);border-radius:11px;font-size:16px;flex:1;min-width:0;max-width:100%;box-sizing:border-box}
@@ -48,7 +47,7 @@ body [id]{scroll-margin-top:4px}
 .workpaper .tear a{font-size:13px;text-decoration:none;color:var(--blue-text);font-weight:700}
 .workpaper .tear a:hover{text-decoration:underline}
 .workpaper .dt-stamp{margin-top:5px;font:11px/1.4 var(--mono);color:var(--muted);overflow-wrap:anywhere}
-.dt-market-title{justify-content:space-between;margin-top:34px;padding:27px 38px;border:1px solid var(--border);border-radius:20px;background:linear-gradient(90deg,var(--grid-ink) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(var(--grid-ink) 1px,transparent 1px) 0 0/24px 24px,var(--hero-stock)}
+.dt-market-title{justify-content:space-between;margin-top:var(--dt-top);padding:27px 38px;border:1px solid var(--border);border-radius:20px;background:linear-gradient(90deg,var(--grid-ink) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(var(--grid-ink) 1px,transparent 1px) 0 0/24px 24px,var(--hero-stock)}
 .dt-market-title p,.dt-market-title h1{margin:0 0 6px}
 .dt-market-title a{flex:none}
 body[data-page=markets] .wrap-boards{width:var(--dt-width);max-width:none}
@@ -96,8 +95,6 @@ body[data-page=guard] .working .row a{flex-basis:100%}
 .working button:disabled{cursor:not-allowed;opacity:.62}
 @media(max-width:1130px){
  .worktop{padding:28px 3.2%;grid-template-columns:minmax(0,50%) minmax(0,45%)}
- .worktop .working p,.dt-description{font-size:16px}
- .working h1{font-size:5vw}
  .drawing .dial{width:80%}
  .working .dt-cta,.working #go,.working #check{padding-inline:14px}
  .workpaper .ticket{padding:19px 18px 24px;--dash:-18px}
@@ -105,19 +102,17 @@ body[data-page=guard] .working .row a{flex-basis:100%}
 }
 @media(max-width:980px){
  .drawing{mask-image:linear-gradient(90deg,transparent 47%,black 55%)}
- .worktop .working p,.dt-description{font-size:15px}
  .workpaper .ticket{padding:17px 16px 21px;--dash:-16px}
  .figures strong{font-size:25px}
  .working .dt-cta,.working #go,.working #check{padding-inline:12px}
  .slipRow b{font-size:12px}
 }
 @media(max-width:760px){
- .worktop{display:block;margin:15px 0 22px;padding:21px 18px 18px;border-radius:17px}
+ .worktop{display:block;margin-bottom:22px;padding:21px 18px 18px;border-radius:17px}
  .drawing{mask:none}.drawing .dial{width:min(62%,260px);top:-20px;left:104%}
  .working .worktag{font-size:11px;gap:5px;max-width:82%;flex-wrap:wrap}
  .working .worktag svg{width:18px;height:18px}
- .working h1,.dt-market-title h1{font-size:clamp(34px,10vw,48px);margin:12px 0}
- [data-page=navigator] .working h1,[data-page=directory] .working h1,[data-page=contract] .working h1{font-size:clamp(26px,7.5vw,41px)}
+ .working h1,.dt-market-title h1{margin:12px 0}
  .working .dt-field,.working form,.working .thesis-row{gap:7px;max-width:none}
  .working input:not([type=checkbox],[type=radio]),.working .dt-cta,.working #go,.working #check{height:45px;font-size:15px;padding-inline:10px}
  .working input:not([type=checkbox],[type=radio]){font-size:16px}
@@ -125,8 +120,7 @@ body[data-page=guard] .working .row a{flex-basis:100%}
  .workpaper .ticket{padding:17px 18px 22px;--dash:-18px}
  .figures strong{font-size:29px}
  .slipTitle b{font-size:16px}
- .dt-market-title{padding:15px;display:block;margin-top:16px}
- .dt-market-title p{font-size:15px}
+ .dt-market-title{padding:15px;display:block}
  #trending .section-head{flex-wrap:wrap;gap:8px}
  #tbl{table-layout:fixed;max-width:100%}
  #tbl td.num,#tbl th,#tbl .sym{white-space:normal}
