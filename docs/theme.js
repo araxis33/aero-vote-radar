@@ -1,9 +1,29 @@
 // Shared by the main site, Radar and Arc. Choose the palette before the first paint.
 (function () {
   const root = document.documentElement, key = 'deftools-theme';
-  let theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  try { const saved = localStorage.getItem(key); if (saved === 'dark' || saved === 'light') theme = saved; } catch {}
-  root.dataset.theme = theme;
+  // Subdomains have separate localStorage. Migrate the main site's choice,
+  // ignoring conflicting legacy settings from individual tools.
+  const localKey = location.hostname.endsWith('.deftools.xyz') ? key + '-shared' : key;
+  function share(theme) {
+    try {
+      document.cookie = key + '=' + theme + '; Domain=deftools.xyz; Path=/; Max-Age=31536000; SameSite=Lax; Secure';
+    } catch {}
+  }
+  function readTheme() {
+    try {
+      const match = document.cookie.match(/(?:^|;\s*)deftools-theme=(light|dark)(?:;|$)/);
+      if (match) return match[1];
+    } catch {}
+    try {
+      const saved = localStorage.getItem(localKey);
+      if (saved === 'dark' || saved === 'light') {
+        share(saved);
+        return saved;
+      }
+    } catch {}
+    return root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  }
+  root.dataset.theme = readTheme();
   const base = document.currentScript.dataset.home || '/';
   const svg = d => '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="' + d + '"/></svg>';
   const sun = 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1 1M18 18l1 1M5 19l1-1M18 6l1-1';
@@ -85,8 +105,18 @@
     }
     btn.addEventListener('click', () => {
       root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-      try { localStorage.setItem(key, root.dataset.theme); } catch {}
+      share(root.dataset.theme);
+      try { localStorage.setItem(localKey, root.dataset.theme); } catch {}
       paint();
+    });
+    // A cached history entry can predate a change in another tool.
+    function syncTheme() {
+      root.dataset.theme = readTheme();
+      paint();
+    }
+    window.addEventListener('pageshow', e => { if (e.persisted) syncTheme(); });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) syncTheme();
     });
     paint();
   });
