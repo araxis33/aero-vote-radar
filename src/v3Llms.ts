@@ -23,7 +23,14 @@ const CHAIN_NAMES: Record<string, string> = {
   base: "Base", ethereum: "Ethereum", optimism: "OP Mainnet", arbitrum: "Arbitrum", ink: "Ink", robinhood: "Robinhood Chain", arc: "Arc",
 };
 
-const usd = (n: number) => (n >= 1000 ? "$" + Math.round(n).toLocaleString("en-US") : "$" + n.toFixed(2));
+// Exact zero is its own case, same as src/cli.ts's fmtUsd and docs/index.html's
+// usd(): without it, a pool with no fees swept yet (common right after an
+// incentive program starts, before the window has a fee sweep) or no active
+// incentive program printed "$0.00" here while the CLI and the page would
+// show the same figure as "$0" — the one surface meant to be read as plain
+// text, not run through a formatter, disagreeing with the other two over how
+// to write the same number.
+const usd = (n: number) => (n === 0 ? "$0" : n >= 1000 ? "$" + Math.round(n).toLocaleString("en-US") : "$" + n.toFixed(2));
 const name = (g: V3ScanGauge) =>
   `${g.symbol0 && g.symbol1 ? `${g.symbol0}/${g.symbol1}` : g.pool} (${g.kind?.replace(/^CL\d+$/, "CL") ?? "?"}, ${CHAIN_NAMES[g.chain] ?? g.chain})`;
 const perDay = (g: V3ScanGauge) => g.feesUsdPerDay + g.incentivesUsdPerDay;

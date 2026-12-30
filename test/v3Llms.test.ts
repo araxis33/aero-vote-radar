@@ -61,3 +61,12 @@ test("llms.txt falls back to the pool address and a bare \"?\" when a pool has n
   const txt = renderV3LlmsTxt(scan([bare]));
   assert.match(txt, /- 0xabc123 \(\?, Base\): about \$5\.00 a day/);
 });
+
+test("llms.txt writes an exactly-zero fee or incentive as \"$0\", not \"$0.00\", matching the CLI and the page", () => {
+  // No fee sweep yet (feesUsdPerDay 0) behind a live incentive program — the common
+  // case right after an incentive starts — and the reverse: fees with no incentive.
+  const incentiveOnly = g("NEWPOOL", 190_000, 0, { incentivesUsdPerDay: 50 });
+  const txt = renderV3LlmsTxt(scan([incentiveOnly]));
+  assert.match(txt, /fees \$0\/day, incentives \$50\.00\/day/);
+  assert.doesNotMatch(txt, /\$0\.00/);
+});
