@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { readHistory } from "../src/v3-cli.js";
+import { readHistory, resolveChainNames } from "../src/v3-cli.js";
 
 function withTmpDir(fn: (dir: string) => void) {
   const dir = mkdtempSync(join(tmpdir(), "aero-v3-cli-test-"));
@@ -35,4 +35,28 @@ test("readHistory: falls back to null, not a throw, on truncated/corrupt JSON", 
     writeFileSync(path, '{"at": ["2026-11-20T00:00:00.000Z"], "pools": {"base:0xa"');
     assert.equal(readHistory(path), null);
   });
+});
+
+test("resolveChainNames: every known network when V3_CHAINS is unset", () => {
+  assert.deepEqual(resolveChainNames(undefined, ["base", "arc"]), ["base", "arc"]);
+});
+
+test("resolveChainNames: splits on commas", () => {
+  assert.deepEqual(resolveChainNames("base,arc", ["base", "arc", "ink"]), ["base", "arc"]);
+});
+
+test("resolveChainNames: trims whitespace around each name", () => {
+  // A space after the comma is easy to type (`V3_CHAINS=base, arc`) and, without
+  // trimming, left " arc" as a name that matches no known network.
+  assert.deepEqual(resolveChainNames(" base , arc ", ["base", "arc"]), ["base", "arc"]);
+});
+
+test("resolveChainNames: drops empty entries from a trailing/doubled comma", () => {
+  assert.deepEqual(resolveChainNames("base,,arc,", ["base", "arc"]), ["base", "arc"]);
+});
+
+test("resolveChainNames: an unknown name is kept, not dropped or rejected", () => {
+  // Validation happens per-network in main(), not here, so one typo doesn't stop
+  // the rest of V3_CHAINS from resolving to scannable names.
+  assert.deepEqual(resolveChainNames("base,typo", ["base", "arc"]), ["base", "typo"]);
 });

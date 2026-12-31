@@ -70,6 +70,27 @@ export function readHistory(path: string): V3HistoryFile | null {
   }
 }
 
+/**
+ * Parses `V3_CHAINS` into the network names to scan: every known network when
+ * unset, or a trimmed, non-empty split of the env var otherwise. Without the
+ * trim, `V3_CHAINS=base, arc` (a space after the comma, easy to type) produced
+ * a `name` of `" arc"` — not a key of `CHAINS`, so `scanChain` read `cfg.rpc`
+ * off `undefined` and failed with a bare "Cannot read properties of undefined"
+ * instead of a usage error naming the actual problem. Unknown names (a typo
+ * in a network's own spelling) are left in the result rather than rejected
+ * here, so each still goes through `main`'s per-network try/catch and reports
+ * its own clear "unknown network" error there, the same way a network that
+ * fails to answer does — a typo in one name shouldn't stop the others from
+ * scanning.
+ */
+export function resolveChainNames(raw: string | undefined, known: readonly string[]): string[] {
+  if (raw === undefined) return [...known];
+  return raw
+    .split(",")
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+}
+
 async function registryAddress(chain: string): Promise<string> {
   try {
     const res = await fetch(`${RAW}leaf-${chain}.json`, { signal: AbortSignal.timeout(10_000) });
@@ -121,11 +142,12 @@ async function scanChain(name: string, now: Date): Promise<{ scan: V3ScanFile; u
 async function main() {
   const outPath = process.argv[2] ?? "docs/data/v3.json";
   const now = new Date();
-  const names = process.env.V3_CHAINS ? process.env.V3_CHAINS.split(",") : Object.keys(CHAINS);
+  const names = resolveChainNames(process.env.V3_CHAINS, Object.keys(CHAINS));
   const results = await Promise.all(
     names.map(async (name) => {
       const t0 = Date.now();
       try {
+        if (!(name in CHAINS)) throw new Error(`unknown network "${name}" (known: ${Object.keys(CHAINS).join(", ")})`);
         const { scan: r, unpriced } = await scanChain(name, now);
         const unpricedNote = unpriced > 0 ? `, ${unpriced} token${unpriced === 1 ? "" : "s"} unpriced` : "";
         console.error(`v3 ${name}: ${r.status}, ${r.gauges.length} gauges, ${r.windowHours.toFixed(1)} h, ${((Date.now() - t0) / 1000).toFixed(0)} s${unpricedNote}`);
