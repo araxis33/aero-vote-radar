@@ -72,23 +72,34 @@ export function readHistory(path: string): V3HistoryFile | null {
 
 /**
  * Parses `V3_CHAINS` into the network names to scan: every known network when
- * unset, or a trimmed, non-empty split of the env var otherwise. Without the
- * trim, `V3_CHAINS=base, arc` (a space after the comma, easy to type) produced
- * a `name` of `" arc"` — not a key of `CHAINS`, so `scanChain` read `cfg.rpc`
- * off `undefined` and failed with a bare "Cannot read properties of undefined"
- * instead of a usage error naming the actual problem. Unknown names (a typo
- * in a network's own spelling) are left in the result rather than rejected
- * here, so each still goes through `main`'s per-network try/catch and reports
- * its own clear "unknown network" error there, the same way a network that
- * fails to answer does — a typo in one name shouldn't stop the others from
- * scanning.
+ * unset, or a trimmed, non-empty, de-duplicated split of the env var otherwise.
+ * Without the trim, `V3_CHAINS=base, arc` (a space after the comma, easy to
+ * type) produced a `name` of `" arc"` — not a key of `CHAINS`, so `scanChain`
+ * read `cfg.rpc` off `undefined` and failed with a bare "Cannot read
+ * properties of undefined" instead of a usage error naming the actual
+ * problem. Unknown names (a typo in a network's own spelling) are left in the
+ * result rather than rejected here, so each still goes through `main`'s
+ * per-network try/catch and reports its own clear "unknown network" error
+ * there, the same way a network that fails to answer does — a typo in one
+ * name shouldn't stop the others from scanning.
+ *
+ * Without the dedup, a repeated name (`V3_CHAINS=base,base`, or a trailing
+ * comma that doubles one written twice by mistake) made `main` scan that
+ * network twice and push its gauges into the published `gauges` array twice
+ * — not a crash, but a silently corrupted scan: every one of that network's
+ * pools would show up as two identical rows in `pools`/`recommend`'s ranking
+ * and in the history/steady-pool bookkeeping keyed by the same `poolKey`.
  */
 export function resolveChainNames(raw: string | undefined, known: readonly string[]): string[] {
   if (raw === undefined) return [...known];
-  return raw
-    .split(",")
-    .map((s) => s.trim())
-    .filter((s) => s.length > 0);
+  return [
+    ...new Set(
+      raw
+        .split(",")
+        .map((s) => s.trim())
+        .filter((s) => s.length > 0),
+    ),
+  ];
 }
 
 async function registryAddress(chain: string): Promise<string> {

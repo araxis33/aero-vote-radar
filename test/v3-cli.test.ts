@@ -60,3 +60,11 @@ test("resolveChainNames: an unknown name is kept, not dropped or rejected", () =
   // the rest of V3_CHAINS from resolving to scannable names.
   assert.deepEqual(resolveChainNames("base,typo", ["base", "arc"]), ["base", "typo"]);
 });
+
+test("resolveChainNames: a name repeated in V3_CHAINS is scanned once, not duplicated", () => {
+  // A repeated name (a typo like "base,base", or a trailing comma doubling one
+  // written twice by mistake) used to make main() scan that network twice and
+  // push its gauges into the published file twice, showing every one of its
+  // pools as two identical rows in the ranking.
+  assert.deepEqual(resolveChainNames("base,arc,base", ["base", "arc"]), ["base", "arc"]);
+});
