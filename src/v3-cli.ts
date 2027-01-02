@@ -102,6 +102,24 @@ export function resolveChainNames(raw: string | undefined, known: readonly strin
   ];
 }
 
+/**
+ * Why `main()` should throw instead of publishing, or undefined if the run
+ * produced something worth publishing.
+ *
+ * `names` can resolve to an empty list — `V3_CHAINS=""` or `V3_CHAINS=","`
+ * (a blank manual `workflow_dispatch` input, or an env var set but left
+ * empty) — in which case `results` is also empty, since nothing was scanned.
+ * `Array.prototype.every` is vacuously true on an empty array, so checking
+ * only `results.every((x) => x.error)` reported this case the same as "every
+ * network failed": a misleading message blaming a failure that never
+ * happened on every network, for a run that never attempted any.
+ */
+export function scanFailureReason(names: readonly string[], gauges: readonly unknown[], results: readonly { error?: string }[]): string | undefined {
+  if (names.length === 0) return "V3_CHAINS resolved to no networks to scan.";
+  if (gauges.length === 0 && results.every((x) => x.error)) return "every network failed";
+  return undefined;
+}
+
 async function registryAddress(chain: string): Promise<string> {
   try {
     const res = await fetch(`${RAW}leaf-${chain}.json`, { signal: AbortSignal.timeout(10_000) });
@@ -170,7 +188,8 @@ async function main() {
     }),
   );
   const gauges: V3ScanGauge[] = results.flatMap((x) => x.r?.gauges ?? []);
-  if (gauges.length === 0 && results.every((x) => x.error)) throw new Error("every network failed");
+  const failureReason = scanFailureReason(names, gauges, results);
+  if (failureReason) throw new Error(failureReason);
   gauges.sort((a, b) => (b.usdPerDayPer10k ?? -1) - (a.usdPerDayPer10k ?? -1));
   // Hourly history next to the scan; each gauge gets its steadiness from it.
   const historyPath = outPath.replace(/v3\.json$/, "v3-history.json");

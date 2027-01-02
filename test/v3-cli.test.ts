@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { readHistory, resolveChainNames } from "../src/v3-cli.js";
+import { readHistory, resolveChainNames, scanFailureReason } from "../src/v3-cli.js";
 
 function withTmpDir(fn: (dir: string) => void) {
   const dir = mkdtempSync(join(tmpdir(), "aero-v3-cli-test-"));
@@ -67,4 +67,20 @@ test("resolveChainNames: a name repeated in V3_CHAINS is scanned once, not dupli
   // push its gauges into the published file twice, showing every one of its
   // pools as two identical rows in the ranking.
   assert.deepEqual(resolveChainNames("base,arc,base", ["base", "arc"]), ["base", "arc"]);
+});
+
+test("scanFailureReason: a blank V3_CHAINS says so, not 'every network failed'", () => {
+  // names=[] (V3_CHAINS="" or ",") makes results=[] too, since nothing was
+  // scanned. Array.prototype.every is vacuously true on an empty array, so
+  // checking only whether every result errored reported this the same as
+  // every network failing — blaming a failure that never happened.
+  assert.equal(scanFailureReason([], [], []), "V3_CHAINS resolved to no networks to scan.");
+});
+
+test("scanFailureReason: every named network erroring is still reported as that", () => {
+  assert.equal(scanFailureReason(["base", "arc"], [], [{ error: "boom" }, { error: "boom" }]), "every network failed");
+});
+
+test("scanFailureReason: undefined once at least one network has gauges", () => {
+  assert.equal(scanFailureReason(["base", "arc"], [{}], [{}, { error: "boom" }]), undefined);
 });
